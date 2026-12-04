@@ -113,3 +113,13 @@ html2canvas-pro 2.4.1 支持图片圆角与阴影，但绘制 box-shadow 时直�
 `patches/html2canvas-pro@2.4.1.patch` 将三个参数（含遮罩偏移）乘导出倍率，保留原有径向渐变修复。该修复也让 clean-dark、gradient-cool、xiaohongshu-pink、gradient-warm 的引用块阴影出现在导出中；`tests/e2e/theme-blockquote-export.spec.ts` 比较引用块下沿与无阴影背景的像素差异，覆盖预览与三倍 PNG。`tests/e2e/content-image.spec.ts` 比较导出前预览截图与 PNG 的图片中心、圆角和下沿阴影采样点。截图必须在触发导出前获取，导出成功蒙层会覆盖可见预览，但不属于导出节点。
 
 浏览器默认给 img 设置 `overflow: clip`，库会把这个裁切同时用于图片背景与阴影，导致自身阴影被截掉。导出模块只在 html2canvas 的克隆节点上将 img 设为 `overflow: visible`，圆角由库的 padding-box 绘制路径裁切。预览保留浏览器的 `overflow: clip`，否则浏览器会让图片像素越过圆角。
+
+## 11. 导出节点的祖先不能带缩放
+
+预览区放不下卡片时，`src/features/preview/preview-panel.tsx` 用 `transform: scale()` 把卡片缩小显示。html2canvas-pro 用 `getBoundingClientRect` 和 `Range.getClientRects` 量尺寸与文字位置，量到的是缩小后的值；字号却读自计算样式，不随缩放变化。结果是导出图整体变小（例如 987×1314 而不是 1125×1500），字相对自己的位置偏大，相邻的字挤在一起甚至重叠。
+
+触发条件是可视区域偏小，与操作系统和字体无关：1920×1200 屏幕配 150% 系统缩放、小屏笔记本、未最大化的窗口都会出现（#76）。
+
+`src/features/preview/hooks/use-image-export.ts` 在克隆文档里把导出节点所有祖先的 `transform` 与 `scale` 置为 `none`，让库按卡片原始尺寸测量；预览不受影响。给导出节点的祖先新增任何会改变尺寸的变换时，都要确认这里能还原。
+
+`tests/e2e/export-scaled-preview.spec.ts` 在 1280×650 视口下导出，要求尺寸仍为 1125×1500 且与大视口导出一致。其余导出测试都在放得下卡片的视口里运行，测不到这一条。

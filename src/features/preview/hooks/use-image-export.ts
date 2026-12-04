@@ -51,6 +51,16 @@ const generateCanvas = async (element: HTMLElement) => {
         for (const img of clonedElement.querySelectorAll("img")) {
           img.style.overflow = "visible";
         }
+        // 预览区放不下卡片时会缩小显示；导出必须按卡片原始尺寸量位置
+        // （见 docs/html2canvas-pitfalls.md 第 11 条）
+        for (
+          let ancestor = clonedElement.parentElement;
+          ancestor;
+          ancestor = ancestor.parentElement
+        ) {
+          ancestor.style.transform = "none";
+          ancestor.style.scale = "none";
+        }
       },
       scale: exportScale,
       useCORS: true,
