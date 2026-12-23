@@ -11,7 +11,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         purpose: "maskable",
         sizes: "512x512",
-        src: "/icon-512.png",
+        src: "/icon-maskable-512.png",
         type: "image/png",
       },
       {
@@ -36,6 +36,6 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     short_name: "小红书图片生成器",
     start_url: "/",
-    theme_color: "#ebebee",
+    theme_color: "#ffffff",
   };
 }

@@ -2,7 +2,8 @@
 
 import { Image02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { type ChangeEvent, type CSSProperties, useRef, useState } from "react";
+import type { ChangeEvent, CSSProperties } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ColorPopover } from "@/components/ui/color-popover";
 import { SegmentedControl } from "@/components/ui/segmented-control";
@@ -62,7 +63,8 @@ export const BackgroundPicker = ({
 
   const openFileDialog = () => fileInputRef.current?.click();
 
-  const changeSolidColor = (color: string) => onChange({ color, kind: "solid" });
+  const changeSolidColor = (color: string) =>
+    onChange({ color, kind: "solid" });
   const changeGradientStops = (
     stops: Partial<Pick<CustomGradient, "from" | "to">>
   ) => onChange({ ...gradient, ...stops });
@@ -150,7 +152,7 @@ export const BackgroundPicker = ({
                 }}
               />
             ) : (
-              <span className="ds-well flex size-full items-center justify-center text-ink-2">
+              <span className="ds-well text-ink-2 flex size-full items-center justify-center">
                 <HugeiconsIcon className="size-4" icon={Image02Icon} />
               </span>
             )
@@ -160,7 +162,7 @@ export const BackgroundPicker = ({
 
       {value.kind === "solid" && (
         <div className="ds-input flex h-11 items-center justify-between gap-3 px-3 md:h-[34px]">
-          <span className="font-semibold text-[12px] text-ink-2">颜色</span>
+          <span className="text-ink-2 text-[12px] font-semibold">颜色</span>
           <ColorPopover
             label="纯色背景颜色"
             onChange={changeSolidColor}
@@ -212,13 +214,13 @@ export const BackgroundPicker = ({
           >
             {isUploading ? "处理中…" : "更换图片"}
           </Button>
-          <p className="text-[11.5px] text-ink-3">图片仅保存在本地浏览器</p>
+          <p className="text-ink-3 text-[12px]">图片仅保存在本地浏览器</p>
         </div>
       )}
 
-      {uploadError && (
-        <p className="text-[11.5px] text-destructive">{uploadError}</p>
-      )}
+      {uploadError ? (
+        <p className="text-destructive text-[12px]">{uploadError}</p>
+      ) : null}
 
       <input
         accept="image/*"

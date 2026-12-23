@@ -20,14 +20,14 @@ export const WorkLinkCard = ({
     target="_blank"
   >
     <span className="min-w-0">
-      <span className="block font-semibold text-[13.5px] text-ink leading-snug">
+      <span className="text-ink block text-[14px] leading-snug font-semibold">
         {title}
       </span>
-      <span className="mt-0.5 block text-[12px] text-ink-3">{description}</span>
+      <span className="text-ink-3 mt-0.5 block text-[12px]">{description}</span>
     </span>
     <HugeiconsIcon
       aria-hidden
-      className="mt-0.5 size-3.5 shrink-0 text-ink-3 transition-colors group-hover:text-ink"
+      className="text-ink-3 group-hover:text-ink mt-0.5 size-3.5 shrink-0 transition-colors"
       icon={ArrowUpRight01Icon}
     />
   </a>

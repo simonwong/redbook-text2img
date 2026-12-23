@@ -25,7 +25,7 @@ export const ColorPresetSwatch = ({
     <button
       aria-label={color}
       aria-pressed={selected}
-      className="-m-2.5 flex size-11 items-center justify-center justify-self-center rounded-full transition-transform duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 active:scale-90 md:m-0 md:size-6"
+      className="focus-visible:outline-focus -m-2.5 flex size-11 items-center justify-center justify-self-center rounded-full transition-transform duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-90 md:m-0 md:size-6"
       onClick={select}
       title={color}
       type="button"

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 const themeNames = [
   "清新白",
@@ -116,9 +117,9 @@ test("8 个真实主题缩略图使用同一配置链并暴露明确状态", asy
         ],
         coverAlign: [
           thumbnail.dataset.coverAlign,
-          contentStyle.alignItems,
+          contentStyle.alignItems.replace("flow-", "flex-"),
           thumbnail.dataset.coverVertical,
-          contentStyle.justifyContent,
+          contentStyle.justifyContent.replace("flow-", "flex-"),
         ],
         density: [thumbnail.dataset.density, previewStyle.fontSize],
         hasHeader: [

@@ -16,7 +16,7 @@
   --foreground: var(--ds-ink);
   --card: var(--ds-panel-top);
   --card-foreground: var(--ds-ink);
-  --popover: var(--ds-panel-top);
+  --popover: var(--ds-surface);
   --popover-foreground: var(--ds-ink);
   --primary: var(--ds-ink);
   --primary-foreground: var(--ds-on-ink);
@@ -30,46 +30,45 @@
   --destructive-foreground: #fff;
   --border: var(--ds-line-strong);
   --input: var(--ds-line-strong);
-  --ring: var(--ds-ink-3);
+  --ring: var(--ds-focus);
 
-  /* ---- 视觉重设计 token（轻拟物 · 磨砂彩色玻璃） ---- */
-  --ds-ground: #ebebee;
-  --ds-ink: #111114;
-  --ds-ink-2: #6b6b73;
+  /* ---- 视觉重设计 token（白底 · 玻璃胶囊 · 墨色主按钮） ---- */
+  --ds-ground: #fff;
+  --ds-ink: #17181a;
+  --ds-ink-2: #6b6a66;
   /* 三级文字用于 11px 的说明与占位，保持在 3:1 以上 */
-  --ds-ink-3: #8b8b94;
+  --ds-ink-3: #8a8984;
   /* 品牌红取自 logo；danger 同色相但更深，用在文字上对比度够 */
   --ds-brand: #ff3b4a;
+  /* 镭射标志平时的底板与图案 */
+  --ds-logo-rest: #f3f4f9;
+  --ds-logo-plate: linear-gradient(180deg, #2a2b2e, #111214);
+  --ds-sh-logo:
+    inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 2px rgb(23 24 26 / 0.24);
   --ds-danger: #d92637;
-  --ds-line: rgba(17, 17, 20, 0.06);
-  --ds-line-strong: rgba(17, 17, 20, 0.1);
-  --ds-well: rgba(17, 17, 20, 0.05);
+  /* 键盘焦点与输入框聚焦，界面里唯一的冷色 */
+  --ds-focus: #2b4bc4;
+  --ds-focus-halo: rgba(43, 75, 196, 0.13);
+  --ds-line: rgba(23, 24, 26, 0.06);
+  --ds-line-strong: rgba(23, 24, 26, 0.1);
+  --ds-well: rgba(23, 24, 26, 0.055);
 
   /* 面与可点击控件 */
   --ds-surface: #fff;
-  --ds-panel-top: #f8f8fa;
-  --ds-panel-bottom: #f4f4f7;
-  --ds-pane-bottom: #f3f3f6;
-  --ds-pane-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 0 0 1px rgba(17, 17, 20, 0.035);
-  --ds-panel-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset 0 0 0 1px rgba(17, 17, 20, 0.04), 0 1px 2px rgba(17, 17, 20, 0.03),
-    0 14px 32px -24px rgba(17, 17, 20, 0.2);
+  --ds-panel-top: #f7f7f6;
+  --ds-panel-bottom: #f7f7f6;
+  --ds-panel-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.06);
   --ds-chip-bg: #fff;
   --ds-input-bg: #fff;
-  --ds-input-shadow:
-    inset 0 0 0 1px rgba(17, 17, 20, 0.06),
-    inset 0 1px 2px rgba(17, 17, 20, 0.04);
-  --ds-pop-bg: rgba(255, 255, 255, 0.92);
-  --ds-pop-ring: rgba(17, 17, 20, 0.04);
+  --ds-input-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.1);
+  --ds-pop-bg: rgba(255, 255, 255, 0.88);
+  --ds-pop-ring: rgba(23, 24, 26, 0.08);
   --ds-sheet-in-bg: rgba(255, 255, 255, 0.94);
   --ds-sheet-in-highlight: inset 0 1px 0 #fff;
 
   /* 渐隐遮罩 */
-  --ds-fade: rgba(243, 243, 246, 0.95);
-  --ds-fade-0: rgba(243, 243, 246, 0);
+  --ds-fade: rgba(247, 247, 246, 0.95);
+  --ds-fade-0: rgba(247, 247, 246, 0);
 
   /* 渐变 */
   --ds-grad-rim: linear-gradient(
@@ -88,20 +87,34 @@
   --ds-check-rim: #fff;
   --ds-on-ink: #fff;
 
+  /* 墨色主按钮：上亮下暗的渐变 + 顶部高光 + 底部压边 */
+  --ds-ink-fill: linear-gradient(180deg, #2c2d31 0%, #17181a 60%, #101113 100%);
+  --ds-sh-ink:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1.5px 0 rgba(0, 0, 0, 0.5),
+    0 0 0 1px #0c0c0e, 0 1px 2px rgba(0, 0, 0, 0.3),
+    0 10px 20px -10px rgba(23, 24, 26, 0.55);
+  /* 白色按钮悬停时从顶边透出的一点光 */
+  --ds-hover-glow: radial-gradient(
+    90px circle at 50% 0%,
+    rgba(43, 75, 196, 0.1),
+    rgba(43, 75, 196, 0) 70%
+  );
+  --ds-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+
   /* 阴影 */
-  --ds-sh-frame:
-    0 0 0 1px rgba(17, 17, 20, 0.025), 0 1px 2px rgba(17, 17, 20, 0.04),
-    0 18px 40px -26px rgba(17, 17, 20, 0.28);
   --ds-sh-raised:
-    0 1px 1px rgba(17, 17, 20, 0.04), 0 1px 3px rgba(17, 17, 20, 0.06),
-    0 8px 18px -10px rgba(17, 17, 20, 0.14);
+    0 0 0 1px rgba(23, 24, 26, 0.1), 0 1px 2px rgba(23, 24, 26, 0.06),
+    0 6px 14px -8px rgba(23, 24, 26, 0.16);
   --ds-sh-pop:
-    0 1px 2px rgba(17, 17, 20, 0.04), 0 18px 40px -16px rgba(17, 17, 20, 0.22);
+    0 1px 2px rgba(23, 24, 26, 0.06), 0 18px 40px -16px rgba(23, 24, 26, 0.26);
+  --ds-sh-modal:
+    0 0 0 1px rgba(23, 24, 26, 0.06), 0 2px 4px rgba(23, 24, 26, 0.04),
+    0 28px 64px -24px rgba(23, 24, 26, 0.4);
   --ds-sh-sheet:
     0 1px 2px rgba(60, 40, 120, 0.06), 0 20px 40px -20px rgba(80, 60, 160, 0.35);
   --ds-sh-chip:
-    0 0 0 1px rgba(17, 17, 20, 0.04), 0 1px 1px rgba(17, 17, 20, 0.05),
-    0 3px 8px -3px rgba(17, 17, 20, 0.18);
+    0 0 0 1px rgba(23, 24, 26, 0.08), 0 1px 2px rgba(23, 24, 26, 0.1),
+    0 4px 10px -4px rgba(23, 24, 26, 0.18);
   --ds-sh-tile:
     0 0 0 1px rgba(17, 17, 20, 0.05), 0 1px 2px rgba(17, 17, 20, 0.04),
     0 8px 16px -12px rgba(17, 17, 20, 0.2);
@@ -118,39 +131,35 @@
 
 .dark {
   /* ---- 视觉重设计 token · 暗色（SPEC 第 9 节） ---- */
-  --ds-ground: #121215;
-  --ds-ink: #f2f2f5;
-  --ds-ink-2: #a3a3ad;
-  --ds-ink-3: #7e7e89;
+  --ds-ground: #0f1011;
+  --ds-ink: #f3f3f1;
+  --ds-ink-2: #a6a5a1;
+  --ds-ink-3: #807f7b;
   --ds-brand: #ff5462;
+  --ds-logo-rest: #f3f4f9;
+  --ds-logo-plate: linear-gradient(180deg, #2c2d31, #1a1b1e);
+  --ds-sh-logo: inset 0 0 0 1px rgb(255 255 255 / 0.1);
   --ds-danger: #ff6b76;
+  --ds-focus: #8ea4ff;
+  --ds-focus-halo: rgba(142, 164, 255, 0.2);
   --ds-line: rgba(255, 255, 255, 0.07);
   --ds-line-strong: rgba(255, 255, 255, 0.12);
   --ds-well: rgba(255, 255, 255, 0.06);
 
-  --ds-surface: #2a2a31;
-  --ds-panel-top: #1c1c21;
-  --ds-panel-bottom: #18181c;
-  --ds-pane-bottom: #17171b;
-  --ds-pane-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.04);
-  --ds-panel-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.05),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.05), 0 1px 2px rgba(0, 0, 0, 0.3),
-    0 14px 32px -24px rgba(0, 0, 0, 0.6);
-  --ds-chip-bg: #34343c;
-  --ds-input-bg: #1f1f24;
-  --ds-input-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
-    inset 0 1px 2px rgba(0, 0, 0, 0.3);
-  --ds-pop-bg: rgba(38, 38, 44, 0.92);
-  --ds-pop-ring: rgba(255, 255, 255, 0.06);
+  --ds-surface: #242528;
+  --ds-panel-top: #18191b;
+  --ds-panel-bottom: #18191b;
+  --ds-panel-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --ds-chip-bg: #35363a;
+  --ds-input-bg: #1f2023;
+  --ds-input-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --ds-pop-bg: rgba(36, 37, 40, 0.9);
+  --ds-pop-ring: rgba(255, 255, 255, 0.1);
   --ds-sheet-in-bg: rgba(30, 30, 36, 0.94);
   --ds-sheet-in-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  --ds-fade: rgba(24, 24, 28, 0.95);
-  --ds-fade-0: rgba(24, 24, 28, 0);
+  --ds-fade: rgba(24, 25, 27, 0.95);
+  --ds-fade-0: rgba(24, 25, 27, 0);
 
   --ds-grad-rim: linear-gradient(
     180deg,
@@ -159,17 +168,26 @@
     #7c78e8 100%
   );
   --ds-check-rim: #1c1c21;
-  --ds-on-ink: #111114;
+  --ds-on-ink: #17181a;
+  /* 暗色下反相：浅色按钮压在深底上，层级与亮色一致 */
+  --ds-ink-fill: linear-gradient(180deg, #fff 0%, #ececea 60%, #dededb 100%);
+  --ds-sh-ink:
+    inset 0 1px 0 #fff, inset 0 -1.5px 0 rgba(0, 0, 0, 0.18),
+    0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 20px -10px rgba(0, 0, 0, 0.8);
+  --ds-hover-glow: radial-gradient(
+    90px circle at 50% 0%,
+    rgba(142, 164, 255, 0.22),
+    rgba(142, 164, 255, 0) 70%
+  );
 
-  --ds-sh-frame:
-    0 0 0 1px rgba(255, 255, 255, 0.04), 0 1px 2px rgba(0, 0, 0, 0.3),
-    0 18px 40px -26px rgba(0, 0, 0, 0.7);
   --ds-sh-raised:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 1px rgba(0, 0, 0, 0.3), 0 1px 3px rgba(0, 0, 0, 0.3),
-    0 8px 18px -10px rgba(0, 0, 0, 0.6);
+    0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.4),
+    0 6px 14px -8px rgba(0, 0, 0, 0.7);
   --ds-sh-pop:
     0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+  --ds-sh-modal:
+    0 0 0 1px rgba(255, 255, 255, 0.1), 0 28px 64px -24px rgba(0, 0, 0, 0.9);
   --ds-sh-sheet:
     0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 40px -20px rgba(0, 0, 0, 0.7);
   --ds-sh-chip:
@@ -224,6 +242,7 @@
   --color-ground: var(--ds-ground);
   --color-line: var(--ds-line);
   --color-surface: var(--ds-surface);
+  --color-focus: var(--ds-focus);
 }
 
 @layer base {
@@ -248,28 +267,14 @@
 }
 
 @layer components {
-  /* ---- 材质 1：frame（3px 窄边）+ pane（磨砂内面） ---- */
-  .ds-frame {
-    display: flex;
-    padding: 3px;
-    background: var(--ds-surface);
+  /* ---- 材质 1：modal（使用说明弹窗；抽屉用同一组圆角、底色与投影） ---- */
+  .ds-modal {
+    background: var(--ds-ground);
     border-radius: 24px;
-    box-shadow: var(--ds-sh-frame);
-  }
-  .ds-pane {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 0;
-    background: linear-gradient(
-      180deg,
-      var(--ds-panel-top) 0%,
-      var(--ds-pane-bottom) 100%
-    );
-    border-radius: 21px;
-    box-shadow: var(--ds-pane-shadow);
+    box-shadow: var(--ds-sh-modal);
   }
 
-  /* ---- 材质 2：panel（无边磨砂面，编辑器 / 设置面板） ---- */
+  /* ---- 材质 2：panel（编辑器 / 预览 / 设置面板，三栏同一种面） ---- */
   .ds-panel {
     background: linear-gradient(
       180deg,
@@ -285,6 +290,54 @@
     background: var(--ds-surface);
     box-shadow: var(--ds-sh-raised);
   }
+  /* 主操作：墨色立体按钮，一组操作里只放一个 */
+  .ds-ink {
+    color: var(--ds-on-ink);
+    background: var(--ds-ink-fill);
+    box-shadow: var(--ds-sh-ink);
+  }
+
+  /* ---- 按压动效：所有按钮共用，按下回弹；raised / ink / mesh-glass 悬停时上浮 1px ---- */
+  .ds-press {
+    position: relative;
+    transition:
+      translate 0.28s var(--ds-spring),
+      scale 0.28s var(--ds-spring),
+      background-color 0.2s ease,
+      box-shadow 0.2s ease,
+      color 0.2s ease,
+      filter 0.2s ease;
+  }
+  .ds-press.ds-raised:hover {
+    background-image: var(--ds-hover-glow);
+  }
+  .ds-press.ds-ink:hover,
+  .ds-press.ds-mesh-glass:hover {
+    filter: brightness(1.06) saturate(1.08);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    /* 弹层触发按钮不位移，否则弹层会跟着锚点抖 */
+    .ds-press:is(.ds-raised, .ds-ink, .ds-mesh-glass):hover:not(
+      [aria-haspopup]
+    ) {
+      translate: 0 -1px;
+    }
+    /* 上浮后下沿补 1px 热区，指针停在边缘时不会反复进出 hover */
+    .ds-press:is(.ds-raised, .ds-ink, .ds-mesh-glass):hover::after {
+      position: absolute;
+      inset: 0 0 -1px;
+      content: "";
+      border-radius: inherit;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ds-press:active:not([aria-haspopup]) {
+      scale: 0.96;
+      translate: none;
+      transition-duration: 0.08s;
+    }
+  }
+
   /* 凸起小块：工具栏激活项、分段选中项 */
   .ds-chip-on {
     background: var(--ds-chip-bg);
@@ -297,17 +350,18 @@
   }
   .ds-well-inset {
     background: var(--ds-well);
-    box-shadow: inset 0 1px 1px rgba(17, 17, 20, 0.04);
+    box-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.03);
   }
   .dark .ds-well-inset {
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.3);
   }
 
-  /* ---- 材质 5：mat（点阵工作台，只在预览内面） ----
-     中性底色上一层细点阵，像一块裁切垫：预览区的主角是卡片，背景只交代「卡片放在台面上」 */
+  /* ---- 材质 5：mat（点阵台面，叠在预览的 panel 上） ----
+     中性底色上一层细点阵，像一块裁切垫：预览区的主角是卡片，背景只交代「卡片放在台面上」。
+     18px 的间距与 PreviewMat 的 6px 互动点阵对齐，要改一起改 */
   .ds-mat {
     position: relative;
-    background-color: #f1f1f4;
+    background-color: var(--ds-panel-top);
     background-image: radial-gradient(
       rgba(17, 17, 20, 0.13) 1px,
       transparent 1.2px
@@ -315,7 +369,6 @@
     background-size: 18px 18px;
   }
   .dark .ds-mat {
-    background-color: #15151a;
     background-image: radial-gradient(
       rgba(255, 255, 255, 0.1) 1px,
       transparent 1.2px
@@ -335,6 +388,7 @@
     border-radius: 16px;
     box-shadow: var(--ds-sheet-in-highlight);
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    /* biome-ignore lint/suspicious/useBaseline: 渐进增强，不支持时只少一层效果 */
     backdrop-filter: blur(20px) saturate(1.4);
   }
 
@@ -370,6 +424,7 @@
       0 1px 2px rgba(17, 17, 20, 0.05),
       0 8px 18px -10px rgba(120, 110, 160, 0.35);
     -webkit-backdrop-filter: blur(12px) saturate(1.3);
+    /* biome-ignore lint/suspicious/useBaseline: 渐进增强，不支持时只少一层效果 */
     backdrop-filter: blur(12px) saturate(1.3);
   }
   .dark .ds-mesh-glass {
@@ -459,20 +514,21 @@
       var(--ds-sh-pop),
       0 0 0 1px var(--ds-pop-ring);
     -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    /* biome-ignore lint/suspicious/useBaseline: 渐进增强，不支持时只少一层效果 */
     backdrop-filter: blur(24px) saturate(1.4);
   }
 
   /* ---- 输入框 ---- */
   .ds-input {
     background: var(--ds-input-bg);
-    border-radius: 11px;
+    border-radius: 12px;
     box-shadow: var(--ds-input-shadow);
   }
   .ds-input:focus-visible,
   .ds-input:focus-within {
     box-shadow:
-      inset 0 0 0 1px var(--ds-ink),
-      var(--ds-input-shadow);
+      inset 0 0 0 1.5px var(--ds-focus),
+      0 0 0 4px var(--ds-focus-halo);
   }
 
   /* ---- 极淡描边（背景块 / 版式块） ---- */
@@ -498,9 +554,33 @@
     box-shadow: var(--ds-sh-layout);
   }
 
+  /* ---- 镭射标志：画面由 WebGL 绘制，这里只管配色、投影和没有 GPU 时的平面图案 ---- */
+  /* 镭射在深色上最亮，所以深浅色模式都用黑底；深色模式靠一圈亮边和页面分开 */
+  .ds-foil-plate {
+    background: var(--ds-logo-plate);
+    box-shadow: var(--ds-sh-logo);
+    transition: box-shadow 0.35s ease-out;
+  }
+  .ds-foil:is(:hover, :focus-visible) .ds-foil-plate {
+    box-shadow:
+      var(--ds-sh-logo),
+      0 3px 12px rgb(128 104 220 / 0.38);
+  }
+  .ds-foil-flat,
+  .ds-foil-canvas {
+    color: var(--ds-logo-rest);
+  }
+  .ds-foil-flat {
+    transition: color 0.3s ease-out;
+  }
+  .ds-foil:is(:hover, :focus-visible) .ds-foil-flat {
+    color: var(--ds-brand);
+  }
+
   /* ---- 滚动条与渐隐 ---- */
   .ds-scrollbar-none {
     -ms-overflow-style: none;
+    /* biome-ignore lint/suspicious/useBaseline: 渐进增强，不支持时只少一层效果 */
     scrollbar-width: none;
   }
   .ds-scrollbar-none::-webkit-scrollbar {
@@ -510,15 +590,15 @@
     -webkit-mask-image: linear-gradient(
       90deg,
       transparent 0,
-      #000 12px,
-      #000 calc(100% - 12px),
+      #000 8px,
+      #000 calc(100% - 8px),
       transparent 100%
     );
     mask-image: linear-gradient(
       90deg,
       transparent 0,
-      #000 12px,
-      #000 calc(100% - 12px),
+      #000 8px,
+      #000 calc(100% - 8px),
       transparent 100%
     );
   }

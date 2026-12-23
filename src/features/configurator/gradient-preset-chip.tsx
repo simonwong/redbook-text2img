@@ -31,7 +31,7 @@ export const GradientPresetChip = ({
       aria-label={`预设渐变 ${stops.from} 到 ${stops.to}`}
       aria-pressed={selected}
       className={cn(
-        "ds-hairline relative h-[22px] w-9 rounded-[8px] transition-transform duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 active:scale-95",
+        "ds-hairline focus-visible:outline-focus relative h-[22px] w-9 rounded-[8px] transition-transform duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95",
         selected && "ds-ring ds-ring-out"
       )}
       onClick={select}

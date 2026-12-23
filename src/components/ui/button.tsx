@@ -1,10 +1,11 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { cva, type VariantProps } from "class-variance-authority";
+import type { VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full font-semibold text-[13px] outline-none transition-[background-color,box-shadow,color] duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 [&_svg:not([class*='size-'])]:size-4 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "group/button ds-press focus-visible:outline-focus inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium whitespace-nowrap outline-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-40 aria-disabled:pointer-events-none aria-disabled:opacity-40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     defaultVariants: {
       size: "default",
@@ -27,9 +28,12 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20",
         // 弱操作：透明底，悬停 well
-        ghost: "text-ink-2 hover:bg-[var(--ds-well)] hover:text-ink",
+        ghost:
+          "text-ink-2 hover:text-ink aria-expanded:text-ink hover:bg-[var(--ds-well)] aria-expanded:bg-[var(--ds-well)]",
         link: "text-ink underline-offset-4 hover:underline",
-        // 磨砂彩色玻璃，每屏只用于「主题」这一个主操作
+        // 墨色立体按钮：一组操作里的主操作
+        ink: "ds-ink",
+        // 磨砂彩色玻璃，每屏只用于「主题」这一个入口
         "mesh-glass": "ds-mesh-glass",
         outline: "ds-raised text-ink",
         // 白色凸起：所有次级可点击控件

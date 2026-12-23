@@ -28,7 +28,7 @@ export const SegmentedControl = ({
     aria-disabled={disabled || undefined}
     aria-labelledby={labelledBy}
     className={cn(
-      "ds-well-inset m-0 inline-flex max-w-full flex-wrap gap-0.5 self-start rounded-[11px] border-0 p-0.5",
+      "ds-well-inset m-0 inline-flex max-w-full flex-wrap gap-0.5 self-start rounded-[22px] border-0 p-0.5",
       disabled && "opacity-50",
       className
     )}
@@ -37,7 +37,7 @@ export const SegmentedControl = ({
     {options.map((option) => (
       <label
         className={cn(
-          "relative flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-[9px] px-2.5 font-semibold text-[12px] transition-colors duration-150 ease-out has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink has-[:focus-visible]:outline-offset-2 md:h-7 md:min-h-7",
+          "has-[:focus-visible]:outline-focus relative flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full px-3 text-[12px] font-medium transition-colors duration-150 ease-out has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 md:h-7 md:min-h-7",
           disabled ? "cursor-not-allowed" : "cursor-pointer",
           option.value === value ? "ds-chip-on text-ink" : "text-ink-2",
           !disabled && option.value !== value && "hover:text-ink"

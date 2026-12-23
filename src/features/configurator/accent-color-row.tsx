@@ -49,7 +49,7 @@ export const AccentColorRow = ({ label, labelId }: AccentColorRowProps) => {
     >
       <fieldset
         aria-labelledby={labelId}
-        className="m-0 flex min-w-0 flex-wrap items-center gap-2 border-0 p-0"
+        className="m-0 flex min-w-0 flex-wrap items-center gap-1.5 border-0 p-0"
       >
         {accentColorPresets.map((preset) => (
           <ColorPresetSwatch

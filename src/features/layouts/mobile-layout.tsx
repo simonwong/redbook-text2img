@@ -43,7 +43,7 @@ export const MobileLayout = () => {
 
       <button
         aria-label="预览图片"
-        className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-20 flex size-12 items-center justify-center rounded-full bg-ink text-[var(--ds-on-ink)] shadow-[0_8px_24px_-8px_rgba(17,17,20,0.5)] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
+        className="ds-ink ds-press focus-visible:outline-focus fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+1rem)] z-20 flex size-12 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
         onClick={() => setPreviewOpen(true)}
         ref={previewButtonRef}
         type="button"
@@ -57,14 +57,15 @@ export const MobileLayout = () => {
         open={previewOpen}
       >
         <DrawerContent className="min-h-[85vh]">
-          <DrawerHeader>
+          <DrawerHeader className="p-0">
             <DrawerTitle className="sr-only">图片预览</DrawerTitle>
             <DrawerDescription className="sr-only">
               预览并导出分页图片
             </DrawerDescription>
           </DrawerHeader>
-          <div className="flex-1 overflow-y-auto overflow-x-hidden pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto pb-[env(safe-area-inset-bottom)]">
             <PreviewCard
+              className="h-auto min-h-[420px] flex-1"
               closeDrawerOnOpenSettings
               onOpenSettings={handleOpenSettings}
             />

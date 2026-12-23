@@ -3,7 +3,9 @@
 
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
-import { EditorView, type ViewUpdate } from "@codemirror/view";
+import type { ViewUpdate } from "@codemirror/view";
+import { EditorView } from "@codemirror/view";
+import { tags } from "@lezer/highlight";
 import { githubDarkInit, githubLightInit } from "@uiw/codemirror-theme-github";
 import CodeMirror from "@uiw/react-codemirror";
 import { useTheme } from "next-themes";
@@ -18,7 +20,7 @@ const editorClassName = [
   "[&_.cm-editor]:h-full [&_.cm-editor]:bg-transparent",
   "[&_.cm-gutters]:bg-transparent [&_.cm-gutters]:border-0",
   "[&_.cm-scroller]:overflow-auto [&_.cm-scroller]:font-mono",
-  "[&_.cm-content]:font-mono [&_.cm-content]:text-[12.5px] [&_.cm-content]:leading-[1.85]",
+  "[&_.cm-content]:font-mono [&_.cm-content]:text-[13px] [&_.cm-content]:leading-[1.85]",
 ].join(" ");
 
 // 内边距通过 EditorView.theme 注入：CodeMirror 自带的 .cm-content / .cm-line
@@ -35,8 +37,30 @@ const editorSurface = {
   foreground: "var(--ds-ink)",
   gutterBackground: "transparent",
 };
-const lightTheme = githubLightInit({ settings: editorSurface });
-const darkTheme = githubDarkInit({ settings: editorSurface });
+// 正文只分墨色深浅：标题与强调最深，#、**、--- 这些标记退到后面，读起来先看到内容。
+// 主题自带的配色只留给代码块里的语法
+const proseStyles = [
+  {
+    color: "var(--ds-ink)",
+    fontWeight: "bold",
+    tag: [tags.heading, tags.strong],
+  },
+  { color: "var(--ds-ink)", fontStyle: "italic", tag: tags.emphasis },
+  { color: "var(--ds-ink)", tag: tags.monospace },
+  { color: "var(--ds-ink-2)", tag: tags.quote },
+  {
+    color: "var(--ds-ink-3)",
+    tag: [tags.processingInstruction, tags.contentSeparator],
+  },
+];
+const lightTheme = githubLightInit({
+  settings: editorSurface,
+  styles: proseStyles,
+});
+const darkTheme = githubDarkInit({
+  settings: editorSurface,
+  styles: proseStyles,
+});
 
 interface MarkdownEditorProps {
   onEditorViewReady?: (view: EditorView) => void;

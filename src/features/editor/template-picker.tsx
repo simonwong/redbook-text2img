@@ -10,8 +10,10 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { type Template, templates } from "@/lib/templates";
+import type { Template } from "@/lib/templates";
+import { templates } from "@/lib/templates";
 import { useMarkdownContentStore } from "@/store/markdown-content";
+import { toolbarButtonSkin } from "./toolbar-skin";
 
 export const TemplatePicker = () => {
   const setContent = useMarkdownContentStore((s) => s.setContent);
@@ -25,31 +27,28 @@ export const TemplatePicker = () => {
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <Tooltip content="模板">
-        <PopoverTrigger
-          aria-label="模板"
-          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-ink-2 transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] hover:text-ink aria-expanded:bg-[var(--ds-chip-bg)] aria-expanded:text-ink aria-expanded:shadow-[var(--ds-sh-chip)]"
-        >
+        <PopoverTrigger aria-label="模板" className={toolbarButtonSkin}>
           <HugeiconsIcon className="size-4" icon={NoteIcon} />
         </PopoverTrigger>
       </Tooltip>
       <PopoverContent align="start" className="w-64 gap-1 p-1.5" side="bottom">
-        <div className="px-2 pt-1 pb-0.5 font-semibold text-[11px] text-ink-3">
+        <div className="text-ink-3 px-2 pt-1 pb-0.5 text-[11px] font-semibold">
           选择模板
         </div>
         <div className="flex flex-col">
           {templates.map((t) => (
             <button
-              className="flex items-center gap-2.5 rounded-[10px] px-[9px] py-[7px] text-left transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
+              className="focus-visible:outline-focus flex items-center gap-2.5 rounded-[10px] px-[9px] py-[7px] text-left transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
               key={t.id}
               onClick={() => handleSelect(t)}
               type="button"
             >
               <span className="text-[15px] leading-none">{t.emoji}</span>
               <span className="flex min-w-0 flex-col gap-px">
-                <span className="font-semibold text-[12.5px] text-ink">
+                <span className="text-ink text-[13px] font-semibold">
                   {t.name}
                 </span>
-                <span className="text-[11px] text-ink-3">{t.description}</span>
+                <span className="text-ink-3 text-[11px]">{t.description}</span>
               </span>
             </button>
           ))}

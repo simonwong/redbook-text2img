@@ -1,11 +1,8 @@
 "use client";
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import {
-  autoSplit,
-  type BlockLines,
-  type SplitUnit,
-} from "@/lib/auto-split/auto-split";
+import type { BlockLines, SplitUnit } from "@/lib/auto-split/auto-split";
+import { autoSplit } from "@/lib/auto-split/auto-split";
 import type { ImageSegment } from "@/lib/markdown-parser";
 import { useContentThemeStore, useWatermarkStore } from "@/store/theme";
 import { ImagePreview } from "./image-preview";
@@ -22,7 +19,8 @@ interface AutoSplitMeasurerProps {
   segment: ImageSegment;
 }
 
-const TOP_ALIGNED = new Set(["flex-start", "normal", "start"]);
+/** Chrome 161 起 flex-start 的计算值写作 flow-start，两种都要认 */
+const TOP_ALIGNED = new Set(["flex-start", "flow-start", "normal", "start"]);
 
 const unitOf = (
   element: Element,
@@ -117,7 +115,7 @@ export const AutoSplitMeasurer = ({
   // biome-ignore lint/correctness/useExhaustiveDependencies: 内容、主题、样式配置、署名/页码变化后都要重新量
   useLayoutEffect(() => {
     const content = contentRef.current;
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: 续页是图片页时没有内容区，ref 为空
+    // 续页是图片页时没有内容区，ref 为空
     if (!content || depth >= MAX_DEPTH) {
       setSplitLine(null);
       return;

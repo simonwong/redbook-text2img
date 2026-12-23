@@ -1,5 +1,7 @@
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { IconSvgElement } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Tooltip } from "@/components/tooltip";
+import { toolbarButtonSkin } from "./toolbar-skin";
 
 interface ToolbarButtonProps {
   disabled?: boolean;
@@ -17,7 +19,7 @@ export const ToolbarButton = ({
   <Tooltip content={label}>
     <button
       aria-label={label}
-      className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-ink-2 transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] hover:text-ink disabled:cursor-wait disabled:opacity-50"
+      className={toolbarButtonSkin}
       disabled={disabled}
       onClick={onClick}
       type="button"

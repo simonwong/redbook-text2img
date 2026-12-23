@@ -2,7 +2,8 @@
 "use client";
 
 import { MoreHorizontalIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { IconSvgElement } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useState } from "react";
 import { Tooltip } from "@/components/tooltip";
 import {
@@ -10,6 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { toolbarButtonSkin } from "./toolbar-skin";
 
 export interface ToolbarOverflowItem {
   icon: IconSvgElement;
@@ -28,17 +30,14 @@ export const ToolbarOverflowMenu = ({ items }: ToolbarOverflowMenuProps) => {
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <Tooltip content="更多格式">
-        <PopoverTrigger
-          aria-label="更多格式"
-          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-ink-2 transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] hover:text-ink aria-expanded:bg-[var(--ds-chip-bg)] aria-expanded:text-ink aria-expanded:shadow-[var(--ds-sh-chip)]"
-        >
+        <PopoverTrigger aria-label="更多格式" className={toolbarButtonSkin}>
           <HugeiconsIcon className="size-4" icon={MoreHorizontalIcon} />
         </PopoverTrigger>
       </Tooltip>
       <PopoverContent align="end" className="w-40 gap-0 p-1.5" side="bottom">
         {items.map((item) => (
           <button
-            className="flex items-center gap-2.5 rounded-[10px] px-[9px] py-[7px] text-left font-medium text-[12.5px] text-ink transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
+            className="text-ink focus-visible:outline-focus flex items-center gap-2.5 rounded-[10px] px-[9px] py-[7px] text-left text-[13px] font-medium transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             key={item.label}
             onClick={() => {
               item.onClick();
@@ -47,7 +46,7 @@ export const ToolbarOverflowMenu = ({ items }: ToolbarOverflowMenuProps) => {
             type="button"
           >
             <HugeiconsIcon
-              className="size-4 shrink-0 text-ink-2"
+              className="text-ink-2 size-4 shrink-0"
               icon={item.icon}
             />
             {item.label}

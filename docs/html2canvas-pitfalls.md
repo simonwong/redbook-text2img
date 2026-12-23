@@ -77,24 +77,19 @@ await new Promise<void>((resolve) => {
 
 ## 7. `filter` 可以导出，`backdrop-filter` 不行
 
-html2canvas-pro 2.4 把 CSS `filter`（`blur()`、`brightness()`、`saturate()`、`drop-shadow()` 等）直接写入 Canvas 2D 的 `ctx.filter`；`backdrop-filter` 没有属性描述符，导出时被整体忽略。
+html2canvas-pro 把 CSS `filter`（`blur()`、`brightness()`、`saturate()`、`drop-shadow()` 等）直接写入 Canvas 2D 的 `ctx.filter`；`backdrop-filter` 没有属性描述符，导出时被整体忽略。
 
 磨砂效果必须写成"独立的模糊图片层 + 半透明纯色蒙层"，两层都在导出节点内；任何 `backdrop-filter` 都只能留在导出节点之外的界面装饰层。模糊层要略微放大（约 1.08 倍）并被父容器裁切，否则边缘会露出透明发白。
 
-2.4.1 的 `filter` 映射还有两处必须在导出侧抹平，否则预览有模糊、导出没有：
+`ctx.filter` 在设备像素空间生效，不随画布缩放放大，模糊半径必须乘导出倍率。2.6.9 起库自己完成这一步，调用方不能再乘一次，否则 3 倍图会模糊 3 倍。（2.4.1 不缩放，还会把单位写成 `blur(12pxpx)`，当时由项目内的兼容层补齐，升级时已移除。）
 
-- 它把长度参数的单位写了两遍（`blur(12px)` → `blur(12pxpx)`）。Canvas 2D 遇到非法 filter 字符串会整体丢弃（`ctx.filter` 变回 `none`），模糊被静默吃掉。
-- `ctx.filter` 在设备像素空间生效，不随 `scale` 选项放大。导出 3 倍图时模糊半径要同步乘 3，两端才一样模糊。
+`tests/e2e/frost-export.spec.ts` 比较预览与 PNG 中模糊过渡带的宽度，没有模糊或倍率算错都会失败。
 
-两条都由 `src/lib/export/canvas-filter.ts` 在一次导出的调用期间临时接管 `CanvasRenderingContext2D.prototype.filter` 完成，导出结束立刻还原；升级 html2canvas-pro 时先回归这两条。
+## 8. 椭圆径向渐变在"高比宽长"时不能有水平接缝
 
-## 8. 椭圆径向渐变在"高比宽长"时会出现水平接缝（已打补丁）
+主题背景的光晕几乎都是椭圆径向渐变。纵向半径大于横向半径时（例如 9:16 卡片上 `ellipse 72% 52%` 解析成 270 × 347px），html2canvas-pro 2.4.1 会在渐变淡出前截断，导出图圆心下方出现横贯整宽的硬接缝；预览由浏览器绘制，不受影响。
 
-html2canvas-pro 2.4.1 的 `renderRadialGradient` 把椭圆渐变先画进一张 `max(rx, ry)` 见方的离屏画布，再把纵向按 `ry / rx` 缩放。横向半径更大时（`rx ≥ ry`）结果正确；纵向半径更大时（`ry > rx`，例如 9:16 卡片上 `ellipse 72% 52%` 解析成 270 × 347px）渐变被拉出画布边缘，还没淡到透明就被截断，导出图在圆心下方 `ry` 处出现一条横贯整宽的硬接缝。预览由浏览器绘制，不受影响，所以只有导出图"分层"。
-
-主题背景的光晕几乎都是这种写法，1:1 与 9:16 全部中招，3:4 上蜜光暖阳、樱花奶霜也会。仓库用 `patches/html2canvas-pro@2.4.1.patch` 修正了算法：以横向半径 `rx` 画圆形渐变，离屏画布取 `2rx × 2ry` 的完整包围盒再按 `ry / rx` 缩放，并先用最后一个色标填满整个区域（浏览器就是这样把径向渐变延伸到结束形状之外的）。
-
-升级 html2canvas-pro 时先确认上游是否已修，未修则重新生成补丁；`tests/e2e/theme-system-release.spec.ts` 的 9:16 接缝测试会在补丁失效时失败。
+仓库曾用补丁修正，2.6.9 上游已采用相同算法（`2rx × 2ry` 离屏画布，区域外填最后一个色标），补丁已移除。升级 html2canvas-pro 时以 `tests/e2e/theme-system-release.spec.ts` 的 9:16 接缝测试回归。
 
 ## 9. 内容图片导出前必须等解码与布局
 
@@ -104,13 +99,13 @@ html2canvas-pro 只等图片像素加载，不等预览 DOM 按图片尺寸完�
 
 react-markdown 的默认 URL 过滤会清空 `image:`，内容图片需显式放行该协议。仅含图片的 p 必须替换为全宽 figure，否则收缩段落无法按内容区居中；正文和封面配图使用 auto 宽高与 max-width/max-height 双约束。
 
-html2canvas-pro 2.4.1 已支持 `object-fit`。图片页使用 `object-fit: cover` 与居中位置，把图片裁切铺满卡片；对应样式由 `src/lib/theme/generator.ts` 生成。正文配图保留完整画面，图片页接受边缘裁切，两者按各自规则验证导出。
+html2canvas-pro 支持 `object-fit`。图片页使用 `object-fit: cover` 与居中位置，把图片裁切铺满卡片；对应样式由 `src/lib/theme/generator.ts` 生成。正文配图保留完整画面，图片页接受边缘裁切，两者按各自规则验证导出。
 
-## 10. `box-shadow` 的 Canvas 参数必须按导出倍率缩放（已打补丁）
+## 10. `box-shadow` 的 Canvas 参数必须按导出倍率缩放
 
-html2canvas-pro 2.4.1 支持图片圆角与阴影，但绘制 box-shadow 时直接把 CSS 长度赋给 `ctx.shadowOffsetX/Y` 和 `ctx.shadowBlur`。这些属性使用设备像素，不随 `ctx.scale` 缩放；用于隐藏原始填充的横向遮罩偏移也必须同步缩放，否则 3 倍导出时阴影会错位到画布外。
+`ctx.shadowOffsetX/Y` 和 `ctx.shadowBlur` 使用设备像素，不随 `ctx.scale` 缩放。html2canvas-pro 2.4.1 直接写入 CSS 长度，3 倍导出时阴影会错位到画布外；仓库曾用补丁修正，2.6.9 上游已按倍率缩放，补丁已移除。
 
-`patches/html2canvas-pro@2.4.1.patch` 将三个参数（含遮罩偏移）乘导出倍率，保留原有径向渐变修复。该修复也让 clean-dark、gradient-cool、xiaohongshu-pink、gradient-warm 的引用块阴影出现在导出中；`tests/e2e/theme-blockquote-export.spec.ts` 比较引用块下沿与无阴影背景的像素差异，覆盖预览与三倍 PNG。`tests/e2e/content-image.spec.ts` 比较导出前预览截图与 PNG 的图片中心、圆角和下沿阴影采样点。截图必须在触发导出前获取，导出成功蒙层会覆盖可见预览，但不属于导出节点。
+clean-dark、gradient-cool、xiaohongshu-pink、gradient-warm 的引用块阴影依赖这一行为。`tests/e2e/theme-blockquote-export.spec.ts` 比较引用块下沿与无阴影背景的像素差异，覆盖预览与三倍 PNG。`tests/e2e/content-image.spec.ts` 比较导出前预览截图与 PNG 的图片中心、圆角和下沿阴影采样点。截图必须在触发导出前获取，导出成功蒙层会覆盖可见预览，但不属于导出节点。
 
 浏览器默认给 img 设置 `overflow: clip`，库会把这个裁切同时用于图片背景与阴影，导致自身阴影被截掉。导出模块只在 html2canvas 的克隆节点上将 img 设为 `overflow: visible`，圆角由库的 padding-box 绘制路径裁切。预览保留浏览器的 `overflow: clip`，否则浏览器会让图片像素越过圆角。
 

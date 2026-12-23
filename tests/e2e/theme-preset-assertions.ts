@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 
 interface NormalizedPoint {
   readonly x: number;
@@ -23,7 +24,13 @@ export interface ThemeProfile {
   readonly tone: "dark" | "light";
 }
 
-const pngFilenamePattern = /\.png$/;
+/** Chrome 161 起 flex-start / flex-end 的计算值写作 flow-start / flow-end */
+const alignmentPatterns = {
+  center: /^center$/u,
+  "flex-end": /^(?:flex|flow)-end$/u,
+  "flex-start": /^(?:flex|flow)-start$/u,
+};
+const pngFilenamePattern = /\.png$/u;
 const themeContent = `# 用完整配置做出稳定又漂亮的小红书图片 ✨
 
 一行副标题，也要清晰有力。
@@ -117,7 +124,7 @@ const contrastRatio = (
 
 const parseCssColor = (color: string): readonly number[] => {
   const channels = color
-    .match(/[\d.]+/g)
+    .match(/[\d.]+/gu)
     ?.slice(0, 3)
     .map(Number);
   if (channels?.length !== 3) {
@@ -185,7 +192,7 @@ export const assertThemePreset = async (
   );
   await expect(inner.locator(":scope > div:first-child")).toHaveCSS(
     "justify-content",
-    profile.coverVerticalAlign
+    alignmentPatterns[profile.coverVerticalAlign]
   );
   const header = preview.locator(":scope > div").first();
   if (profile.hasHeader) {
@@ -203,12 +210,15 @@ export const assertThemePreset = async (
   );
 
   await page.getByRole("button", { name: "第 3 张图片" }).click();
-  const content = inner.locator(":scope > div:first-child");
-  await expect(content).toHaveCSS("justify-content", "flex-start");
+  const contentArea = inner.locator(":scope > div:first-child");
+  await expect(contentArea).toHaveCSS(
+    "justify-content",
+    alignmentPatterns["flex-start"]
+  );
   // 浮层卡已移除（ADR 0005）：内容容器必须透明，直接露出画布背景
   await expect(inner).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   expect(
-    await content.evaluate(
+    await contentArea.evaluate(
       (element) => element.scrollHeight <= element.clientHeight + 1
     )
   ).toBe(true);
@@ -220,7 +230,7 @@ export const assertThemePreset = async (
     "const ready = true;"
   );
   expect(
-    await content.evaluate(
+    await contentArea.evaluate(
       (element) => element.scrollHeight <= element.clientHeight + 1
     )
   ).toBe(true);
@@ -310,7 +320,7 @@ export const assertThemePreset = async (
     // 改取首个文本行的 client rect，其中点必落在标题墨迹内，跨渲染器稳定。
     const range = document.createRange();
     range.selectNodeContents(title);
-    const firstLine = range.getClientRects()[0];
+    const [firstLine] = range.getClientRects();
     if (!firstLine) {
       throw new Error("Missing title text box");
     }

@@ -1,7 +1,5 @@
-import {
-  type StyleConfiguration,
-  styleSystem,
-} from "@/lib/style-system/style-system";
+import type { StyleConfiguration } from "@/lib/style-system/style-system";
+import { styleSystem } from "@/lib/style-system/style-system";
 import { cn } from "@/lib/utils";
 
 type CoverLayout = StyleConfiguration["coverLayout"];
@@ -42,9 +40,9 @@ export const CoverLayoutPicker = ({
       <button
         aria-pressed={layout.value === value}
         className={cn(
-          "ds-layout-card relative flex flex-col items-center gap-1.5 rounded-[11px] px-1.5 py-2 text-[11px] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2",
+          "ds-layout-card focus-visible:outline-focus relative flex flex-col items-center gap-1.5 rounded-[11px] px-1.5 py-2 text-[11px] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
           layout.value === value
-            ? "ds-ring font-semibold text-ink"
+            ? "ds-ring text-ink font-semibold"
             : "text-ink-2 hover:text-ink"
         )}
         key={layout.value}
