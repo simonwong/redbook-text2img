@@ -8,7 +8,7 @@ const MarkdownToImageApp = () => (
   <>
     <JsonLd data={webSiteStructuredData} />
     <JsonLd data={webAppStructuredData} />
-    <div className="h-full max-h-full">
+    <div className="h-full max-h-full pb-3">
       <Layout />
     </div>
     <HomeGuideDialog labelledBy={HOME_INTRO_TITLE_ID}>

@@ -61,7 +61,7 @@ export default function RootLayout({
       <body>
         {/* 布局壳单独一层：弹层 Portal 会往 body 末尾追加容器，
             若 body 本身是 flex-col + gap，容器出现/消失会让整页多出一格 gap 而闪动 */}
-        <div className="flex h-dvh max-h-dvh flex-col gap-2 px-3 pt-2 pb-3">
+        <div className="flex h-dvh max-h-dvh flex-col gap-2 px-3 pt-2">
           <ThemeProvider>
             <TooltipProvider>
               <Header />

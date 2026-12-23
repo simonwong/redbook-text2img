@@ -7,6 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Popover,
   PopoverContent,
@@ -16,6 +17,7 @@ import {
 import { imageAssets } from "@/lib/image-assets/image-assets";
 import { imageInputError, importContentImages } from "./image-input";
 import { showImageNotice } from "./image-notices";
+import { toolbarButtonSkin } from "./toolbar-skin";
 
 export function InsertImageButton({
   editorView,
@@ -72,7 +74,7 @@ export function InsertImageButton({
       <Popover onOpenChange={setOpen} open={open}>
         <PopoverTrigger
           aria-label="插入图片"
-          className="text-ink-2 flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--ds-well)] disabled:opacity-50"
+          className={toolbarButtonSkin}
           disabled={busy || !editorView}
         >
           <HugeiconsIcon className="size-4" icon={Image02Icon} />
@@ -95,9 +97,8 @@ export function InsertImageButton({
             <label className="text-ink-2" htmlFor="content-image-url">
               粘贴链接
             </label>
-            <input
+            <Input
               aria-label="图片链接"
-              className="ds-input min-h-11 w-full px-3"
               disabled={busy}
               id="content-image-url"
               inputMode="url"

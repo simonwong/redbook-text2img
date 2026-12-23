@@ -13,6 +13,7 @@ import {
 import type { Template } from "@/lib/templates";
 import { templates } from "@/lib/templates";
 import { useMarkdownContentStore } from "@/store/markdown-content";
+import { toolbarButtonSkin } from "./toolbar-skin";
 
 export const TemplatePicker = () => {
   const setContent = useMarkdownContentStore((s) => s.setContent);
@@ -26,10 +27,7 @@ export const TemplatePicker = () => {
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <Tooltip content="模板">
-        <PopoverTrigger
-          aria-label="模板"
-          className="text-ink-2 hover:text-ink aria-expanded:text-ink flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] aria-expanded:bg-[var(--ds-chip-bg)] aria-expanded:shadow-[var(--ds-sh-chip)]"
-        >
+        <PopoverTrigger aria-label="模板" className={toolbarButtonSkin}>
           <HugeiconsIcon className="size-4" icon={NoteIcon} />
         </PopoverTrigger>
       </Tooltip>
@@ -47,7 +45,7 @@ export const TemplatePicker = () => {
             >
               <span className="text-[15px] leading-none">{t.emoji}</span>
               <span className="flex min-w-0 flex-col gap-px">
-                <span className="text-ink text-[12.5px] font-semibold">
+                <span className="text-ink text-[13px] font-semibold">
                   {t.name}
                 </span>
                 <span className="text-ink-3 text-[11px]">{t.description}</span>

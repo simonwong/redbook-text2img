@@ -11,6 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { toolbarButtonSkin } from "./toolbar-skin";
 
 export interface ToolbarOverflowItem {
   icon: IconSvgElement;
@@ -29,17 +30,14 @@ export const ToolbarOverflowMenu = ({ items }: ToolbarOverflowMenuProps) => {
   return (
     <Popover onOpenChange={setOpen} open={open}>
       <Tooltip content="更多格式">
-        <PopoverTrigger
-          aria-label="更多格式"
-          className="text-ink-2 hover:text-ink aria-expanded:text-ink flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] aria-expanded:bg-[var(--ds-chip-bg)] aria-expanded:shadow-[var(--ds-sh-chip)]"
-        >
+        <PopoverTrigger aria-label="更多格式" className={toolbarButtonSkin}>
           <HugeiconsIcon className="size-4" icon={MoreHorizontalIcon} />
         </PopoverTrigger>
       </Tooltip>
       <PopoverContent align="end" className="w-40 gap-0 p-1.5" side="bottom">
         {items.map((item) => (
           <button
-            className="text-ink focus-visible:outline-focus flex items-center gap-2.5 rounded-[10px] px-[9px] py-[7px] text-left text-[12.5px] font-medium transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="text-ink focus-visible:outline-focus flex items-center gap-2.5 rounded-[10px] px-[9px] py-[7px] text-left text-[13px] font-medium transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
             key={item.label}
             onClick={() => {
               item.onClick();

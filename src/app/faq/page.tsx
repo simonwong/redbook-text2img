@@ -26,8 +26,8 @@ const FAQPage = () => (
     <div className="space-y-3">
       {faqData.map((faq) => (
         <section className="ds-panel px-5 py-4" key={faq.question}>
-          <h2 className="font-semibold text-[15px] text-ink">{faq.question}</h2>
-          <p className="mt-1.5 text-[13.5px] text-ink-2 leading-[1.75]">
+          <h2 className="text-ink text-[15px] font-semibold">{faq.question}</h2>
+          <p className="text-ink-2 mt-1.5 text-[14px] leading-[1.75]">
             {faq.answer}
           </p>
         </section>
@@ -35,8 +35,8 @@ const FAQPage = () => (
     </div>
 
     <div className="ds-well mt-6 rounded-[20px] px-5 py-4 text-center">
-      <h2 className="font-semibold text-[15px] text-ink">还有其他问题？</h2>
-      <p className="mt-1.5 text-[13.5px] text-ink-2">
+      <h2 className="text-ink text-[15px] font-semibold">还有其他问题？</h2>
+      <p className="text-ink-2 mt-1.5 text-[14px]">
         欢迎在{" "}
         <a
           className={linkClassName}

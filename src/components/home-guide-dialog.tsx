@@ -68,7 +68,7 @@ export const HomeGuideDialog = ({
   return (
     <dialog
       aria-labelledby={labelledBy}
-      className="bg-ground text-ink m-auto max-h-[min(88dvh,780px)] w-[min(960px,calc(100vw-24px))] overflow-y-auto rounded-[24px] p-0 shadow-[var(--ds-sh-pop)] backdrop:bg-black/30 backdrop:backdrop-blur-[2px]"
+      className="ds-modal text-ink m-auto max-h-[min(88dvh,780px)] w-[min(960px,calc(100vw-24px))] overflow-y-auto p-0 backdrop:bg-black/30 backdrop:backdrop-blur-sm"
       ref={dialogRef}
     >
       <form className="sticky top-0 z-10 flex h-0 justify-end" method="dialog">

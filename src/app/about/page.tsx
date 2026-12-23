@@ -28,7 +28,7 @@ export const metadata = generatePageMetadata(
 const linkClassName = "font-semibold text-ink underline underline-offset-4";
 const sectionClassName = "ds-panel px-5 py-4";
 const headingClassName = "font-semibold text-[15px] text-ink";
-const bodyClassName = "mt-1.5 text-[13.5px] text-ink-2 leading-[1.75]";
+const bodyClassName = "mt-1.5 text-[14px] text-ink-2 leading-[1.75]";
 
 const AboutPage = () => (
   <PageShell
@@ -96,7 +96,7 @@ const AboutPage = () => (
             />
           ))}
         </div>
-        <p className="mt-3 text-[13.5px] text-ink-2 leading-[1.75]">
+        <p className="text-ink-2 mt-3 text-[14px] leading-[1.75]">
           问题和建议可以提到{" "}
           <ExternalTextLink href={`${REPOSITORY_LINK}/issues`}>
             GitHub Issues

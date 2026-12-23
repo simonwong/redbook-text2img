@@ -17,9 +17,9 @@ const updatedAt = "2026-10-23";
 
 const sectionClassName = "ds-panel px-5 py-4";
 const headingClassName = "font-semibold text-[15px] text-ink";
-const bodyClassName = "mt-1.5 text-[13.5px] text-ink-2 leading-[1.75]";
+const bodyClassName = "mt-1.5 text-[14px] text-ink-2 leading-[1.75]";
 const listClassName =
-  "mt-1.5 list-disc space-y-1 pl-5 text-[13.5px] text-ink-2 leading-[1.75]";
+  "mt-1.5 list-disc space-y-1 pl-5 text-[14px] text-ink-2 leading-[1.75]";
 
 const PrivacyPage = () => (
   <PageShell

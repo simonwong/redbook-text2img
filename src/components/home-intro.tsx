@@ -8,7 +8,7 @@ const figureClassName =
   "ds-well-inset flex h-40 items-center justify-center overflow-hidden rounded-[14px]";
 const headingClassName = "text-pretty font-semibold text-[15px] text-ink";
 const bodyClassName =
-  "mt-1.5 text-pretty text-[13.5px] text-ink-2 leading-[1.75]";
+  "mt-1.5 text-pretty text-[14px] text-ink-2 leading-[1.75]";
 
 const steps = [
   "在编辑器里输入或粘贴文字，也可以从内容模板开始改",
@@ -28,12 +28,12 @@ export const HomeIntro = () => (
     <header className="mb-5 px-1 pr-10">
       {/* 服务端 HTML 里唯一的一级标题：工具本身是客户端渲染的，没有它页面就没有 h1 */}
       <h1
-        className="font-bold text-[20px] text-ink tracking-[-0.02em]"
+        className="text-ink text-[20px] font-bold tracking-[-0.02em]"
         id={HOME_INTRO_TITLE_ID}
       >
         小红书图片生成器：文字转图片，在线生成小红书图文
       </h1>
-      <p className="mt-1.5 max-w-2xl text-pretty text-[14px] text-ink-2 leading-[1.75]">
+      <p className="text-ink-2 mt-1.5 max-w-2xl text-[14px] leading-[1.75] text-pretty">
         把文字或 Markdown
         粘贴进编辑器，自动分页生成一组小红书图文卡片，也适用于小绿书和公众号配图。免费使用，无需注册，内容和图片只保存在你的浏览器里。
       </p>
@@ -92,11 +92,11 @@ export const HomeIntro = () => (
           <li className="flex items-start gap-3" key={step}>
             <span
               aria-hidden="true"
-              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-ink font-semibold text-[12px] text-[var(--ds-on-ink)]"
+              className="bg-ink flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-[var(--ds-on-ink)]"
             >
               {index + 1}
             </span>
-            <span className="text-pretty text-[13.5px] text-ink-2 leading-[1.75]">
+            <span className="text-ink-2 text-[14px] leading-[1.75] text-pretty">
               {step}
             </span>
           </li>
@@ -104,10 +104,10 @@ export const HomeIntro = () => (
       </ol>
     </section>
 
-    <p className="mt-6 px-1 text-[13.5px] text-ink-2">
+    <p className="text-ink-2 mt-6 px-1 text-[14px]">
       还有疑问？看看
       <Link
-        className="font-semibold text-ink underline underline-offset-4"
+        className="text-ink font-semibold underline underline-offset-4"
         href="/faq"
       >
         常见问题

@@ -77,9 +77,9 @@ export const HeaderActions = () => (
             </Link>
             <span>，你还可以在下面的地方找到我：</span>
           </p>
-          <div className="flex items-center gap-2">
+          <div className="-ml-2 flex items-center gap-1">
             <Link
-              className="text-ink-2 hover:text-ink flex size-9 items-center justify-center rounded-[11px] transition-colors hover:bg-[var(--ds-well)]"
+              className="text-ink-2 hover:text-ink flex size-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--ds-well)]"
               href={TWITTER_LINK}
               rel="noopener noreferrer"
               target="_blank"
@@ -88,7 +88,7 @@ export const HeaderActions = () => (
               <HugeiconsIcon className="size-4" icon={NewTwitterIcon} />
             </Link>
             <Link
-              className="text-ink-2 hover:text-ink flex size-9 items-center justify-center rounded-[11px] transition-colors hover:bg-[var(--ds-well)]"
+              className="text-ink-2 hover:text-ink flex size-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--ds-well)]"
               href={GITHUB_LINK}
               rel="noopener noreferrer"
               target="_blank"
@@ -97,7 +97,7 @@ export const HeaderActions = () => (
               <HugeiconsIcon className="size-4" icon={GithubIcon} />
             </Link>
             <Link
-              className="flex size-9 items-center justify-center rounded-[11px] transition-colors hover:bg-[var(--ds-well)]"
+              className="flex size-9 items-center justify-center rounded-full transition-colors hover:bg-[var(--ds-well)]"
               href={XIAO_HONG_SHU_LINK}
               rel="noopener noreferrer"
               target="_blank"

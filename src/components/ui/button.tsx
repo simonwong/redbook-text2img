@@ -28,7 +28,8 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20",
         // 弱操作：透明底，悬停 well
-        ghost: "text-ink-2 hover:text-ink hover:bg-[var(--ds-well)]",
+        ghost:
+          "text-ink-2 hover:text-ink aria-expanded:text-ink hover:bg-[var(--ds-well)] aria-expanded:bg-[var(--ds-well)]",
         link: "text-ink underline-offset-4 hover:underline",
         // 墨色立体按钮：一组操作里的主操作
         ink: "ds-ink",

@@ -41,7 +41,7 @@ export const ConfigurationField = ({
       {isModified ? (
         <button
           aria-label={`${label}已调整，恢复主题值`}
-          className="text-ink-2 hover:text-ink focus-visible:outline-focus relative z-10 -my-3 -mr-2 flex size-11 items-center justify-center rounded-[9px] transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:size-7"
+          className="text-ink-2 hover:text-ink focus-visible:outline-focus relative z-10 -my-3 -mr-2 flex size-11 items-center justify-center rounded-full transition-colors duration-150 ease-out hover:bg-[var(--ds-well)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:size-7"
           onClick={onReset}
           title="恢复主题值"
           type="button"
