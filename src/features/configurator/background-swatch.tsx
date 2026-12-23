@@ -17,8 +17,8 @@ export const BackgroundSwatch = ({
   <button
     aria-pressed={active}
     className={cn(
-      "group flex min-w-0 flex-col items-center gap-[5px] rounded-[9px] text-[11px] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2",
-      active ? "font-semibold text-ink" : "text-ink-2 hover:text-ink"
+      "group focus-visible:outline-focus flex min-w-0 flex-col items-center gap-[5px] rounded-[9px] text-[11px] transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
+      active ? "text-ink font-semibold" : "text-ink-2 hover:text-ink"
     )}
     onClick={onSelect}
     type="button"

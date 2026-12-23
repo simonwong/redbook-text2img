@@ -39,8 +39,13 @@ export function ThemeToggle() {
   // Wait for hydration
   if (!mounted) {
     return (
-      <Button aria-label="Theme toggle" size="icon-sm" variant="raised">
-        <HugeiconsIcon className="size-[13px]" icon={Monitor} />
+      <Button
+        aria-label="Theme toggle"
+        className="size-8 sm:size-9"
+        size="icon"
+        variant="ghost"
+      >
+        <HugeiconsIcon className="size-[17px]" icon={Monitor} />
       </Button>
     );
   }
@@ -52,11 +57,12 @@ export function ThemeToggle() {
     <Tooltip content={labels[currentTheme]}>
       <Button
         aria-label={labels[currentTheme]}
+        className="size-8 sm:size-9"
         onClick={cycleTheme}
-        size="icon-sm"
-        variant="raised"
+        size="icon"
+        variant="ghost"
       >
-        <HugeiconsIcon className="size-[13px]" icon={iconData} />
+        <HugeiconsIcon className="size-[17px]" icon={iconData} />
       </Button>
     </Tooltip>
   );

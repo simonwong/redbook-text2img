@@ -126,7 +126,8 @@ test("本地上传居中等比、压缩持久化、单张与批量导出均包�
   });
   expect(info).toMatchObject({
     height: 1000,
-    ratio: 2,
+    // 预览会按可用高度缩放，量到的比例带浮点误差
+    ratio: expect.closeTo(2, 4),
     type: "image/jpeg",
     width: 2000,
   });

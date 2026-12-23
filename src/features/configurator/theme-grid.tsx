@@ -3,13 +3,13 @@
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMemo } from "react";
-import {
-  type CustomTheme,
-  type RenderHeader,
-  type RenderStyle,
-  styleSystem,
-  type ThemeCatalogItem,
+import type {
+  CustomTheme,
+  RenderHeader,
+  RenderStyle,
+  ThemeCatalogItem,
 } from "@/lib/style-system/style-system";
+import { styleSystem } from "@/lib/style-system/style-system";
 import { cn } from "@/lib/utils";
 import { ThemeThumbnail } from "./theme-thumbnail";
 
@@ -100,7 +100,7 @@ export const ThemeGrid = ({
         return (
           <label
             className={cn(
-              "ds-tile relative h-[72px] cursor-pointer rounded-[12px] text-left transition-shadow duration-150 ease-out has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink has-[:focus-visible]:outline-offset-2",
+              "ds-tile has-[:focus-visible]:outline-focus relative h-[72px] cursor-pointer rounded-[12px] text-left transition-shadow duration-150 ease-out has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2",
               isCurrent && "ds-ring ds-ring-out ds-tile-on"
             )}
             key={theme.id}
@@ -123,7 +123,7 @@ export const ThemeGrid = ({
               theme={theme}
             />
             {theme.source === "custom" && (
-              <span className="absolute bottom-[5px] left-[5px] z-10 rounded-full bg-white/75 px-1.5 py-px text-[9px] text-black leading-[1.4]">
+              <span className="absolute bottom-[5px] left-[5px] z-10 rounded-full bg-white/75 px-1.5 py-px text-[9px] leading-[1.4] text-black">
                 自定义
               </span>
             )}

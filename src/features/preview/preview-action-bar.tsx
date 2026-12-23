@@ -38,13 +38,13 @@ export const PreviewActionBar = ({
   );
 
   return (
-    <div className="ds-raised flex h-13 items-center gap-0.5 rounded-full pr-1 pl-1.5 md:h-10">
+    <div className="ds-raised flex h-13 items-center gap-0.5 rounded-full px-1 md:h-10">
       <Tooltip content="导出当前图片">
         <Button
           className="h-11 px-3 md:h-8"
           disabled={segmentCount === 0 || isExporting}
           onClick={onExportCurrent}
-          variant="ghost"
+          variant="ink"
         >
           <HugeiconsIcon className="size-[13px]" icon={Download} />
           导出

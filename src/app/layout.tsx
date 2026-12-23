@@ -33,8 +33,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
   themeColor: [
-    { color: "#ebebee", media: "(prefers-color-scheme: light)" },
-    { color: "#121215", media: "(prefers-color-scheme: dark)" },
+    { color: "#ffffff", media: "(prefers-color-scheme: light)" },
+    { color: "#0f1011", media: "(prefers-color-scheme: dark)" },
   ],
   viewportFit: "cover",
   width: "device-width",
@@ -52,7 +52,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <link href="/icon-512.png" rel="apple-touch-icon" sizes="512x512" />
+        <link
+          href="/icon-maskable-512.png"
+          rel="apple-touch-icon"
+          sizes="512x512"
+        />
       </head>
       <body>
         {/* 布局壳单独一层：弹层 Portal 会往 body 末尾追加容器，

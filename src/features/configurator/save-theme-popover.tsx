@@ -1,6 +1,7 @@
 "use client";
 
-import { type KeyboardEvent, useState } from "react";
+import type { KeyboardEvent } from "react";
+import { useState } from "react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -81,7 +82,7 @@ export const SaveThemePopover = ({ variant }: SaveThemePopoverProps) => {
         sideOffset={8}
       >
         <label
-          className="font-semibold text-[11px] text-ink-3"
+          className="text-ink-3 text-[11px] font-semibold"
           htmlFor={nameInputId}
         >
           主题名称
@@ -95,12 +96,13 @@ export const SaveThemePopover = ({ variant }: SaveThemePopoverProps) => {
           placeholder="我的主题"
           value={name}
         />
-        {error ? <p className="text-[11px] text-destructive">{error}</p> : null}
+        {error ? <p className="text-destructive text-[11px]">{error}</p> : null}
         <Button
           className="w-full"
           disabled={name.trim().length === 0}
           onClick={save}
           size="sm"
+          variant="ink"
         >
           保存
         </Button>

@@ -20,7 +20,7 @@ export const Switch = ({
   <SwitchPrimitive.Root
     checked={checked}
     className={cn(
-      "ds-input flex min-h-11 w-full cursor-pointer select-none items-center justify-between gap-3 px-3 text-[13px] text-ink outline-none transition-[box-shadow] duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 md:min-h-[34px]",
+      "ds-input text-ink focus-visible:outline-focus flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 px-3 text-[13px] transition-[box-shadow] duration-150 ease-out outline-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:min-h-[34px]",
       className
     )}
     onCheckedChange={onCheckedChange}

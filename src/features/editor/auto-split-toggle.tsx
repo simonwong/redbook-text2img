@@ -24,10 +24,10 @@ export const AutoSplitToggle = () => {
         aria-label="自动拆分"
         aria-pressed={autoSplit}
         className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-[10px] transition-colors duration-150 ease-out",
+          "flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out",
           autoSplit
             ? "ds-chip-on text-ink"
-            : "text-ink-2 hover:bg-[var(--ds-well)] hover:text-ink"
+            : "text-ink-2 hover:text-ink hover:bg-[var(--ds-well)]"
         )}
         onClick={() => setAutoSplit(!autoSplit)}
         type="button"

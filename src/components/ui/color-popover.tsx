@@ -1,6 +1,7 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useState } from "react";
+import type { KeyboardEvent } from "react";
+import { useEffect, useState } from "react";
 import { HexColorPicker } from "react-colorful";
 import { ColorPresetSwatch } from "@/components/ui/color-preset-swatch";
 import {
@@ -69,7 +70,7 @@ export const ColorPopover = ({
       <PopoverTrigger
         aria-label={label}
         className={cn(
-          "-m-2 flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2 active:scale-95 md:m-0 md:size-7",
+          "focus-visible:outline-focus -m-2 flex size-11 shrink-0 items-center justify-center rounded-full transition-transform duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-95 md:m-0 md:size-7",
           className
         )}
         title={`${label} ${value}`}
@@ -97,7 +98,7 @@ export const ColorPopover = ({
         </div>
 
         <div className="ds-input flex h-9 items-center gap-1 px-3">
-          <span aria-hidden="true" className="text-[12px] text-ink-3">
+          <span aria-hidden="true" className="text-ink-3 text-[12px]">
             #
           </span>
           <input
@@ -105,7 +106,7 @@ export const ColorPopover = ({
             autoCapitalize="none"
             autoComplete="off"
             autoCorrect="off"
-            className="w-full min-w-0 bg-transparent font-mono text-[12px] text-ink uppercase outline-none"
+            className="text-ink w-full min-w-0 bg-transparent font-mono text-[12px] uppercase outline-none"
             maxLength={7}
             onBlur={commitDraft}
             onChange={editDraft}

@@ -2,7 +2,8 @@
 
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { type ReactNode, useEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { useEffect, useRef } from "react";
 
 /** 打开使用说明的地址片段：顶栏入口是普通链接 `/#guide`，任何页面都能直达 */
 const GUIDE_HASH = "#guide";
@@ -25,7 +26,7 @@ export const HomeGuideDialog = ({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    // biome-ignore lint/suspicious/noUnnecessaryConditions: React 可能在卸载时先清空 ref
+    // React 可能在卸载时先清空 ref
     if (!dialog) {
       return;
     }
@@ -67,13 +68,13 @@ export const HomeGuideDialog = ({
   return (
     <dialog
       aria-labelledby={labelledBy}
-      className="m-auto max-h-[min(88dvh,780px)] w-[min(960px,calc(100vw-24px))] overflow-y-auto rounded-[24px] bg-ground p-0 text-ink shadow-[var(--ds-sh-pop)] backdrop:bg-black/30 backdrop:backdrop-blur-[2px]"
+      className="bg-ground text-ink m-auto max-h-[min(88dvh,780px)] w-[min(960px,calc(100vw-24px))] overflow-y-auto rounded-[24px] p-0 shadow-[var(--ds-sh-pop)] backdrop:bg-black/30 backdrop:backdrop-blur-[2px]"
       ref={dialogRef}
     >
       <form className="sticky top-0 z-10 flex h-0 justify-end" method="dialog">
         <button
           aria-label="关闭使用说明"
-          className="ds-raised mt-3 mr-3 flex size-8 shrink-0 items-center justify-center rounded-full text-ink-2 transition-colors duration-150 ease-out hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-ink focus-visible:outline-offset-2"
+          className="ds-raised text-ink-2 hover:text-ink focus-visible:outline-focus mt-3 mr-3 flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           type="submit"
         >
           <HugeiconsIcon className="size-[14px]" icon={Cancel01Icon} />

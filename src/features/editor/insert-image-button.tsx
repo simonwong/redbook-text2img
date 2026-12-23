@@ -4,14 +4,8 @@
 import type { EditorView } from "@codemirror/view";
 import { Image02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
-import {
-  type ChangeEvent,
-  type FormEvent,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import type { ChangeEvent, FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Popover,
@@ -78,7 +72,7 @@ export function InsertImageButton({
       <Popover onOpenChange={setOpen} open={open}>
         <PopoverTrigger
           aria-label="插入图片"
-          className="flex size-8 shrink-0 items-center justify-center rounded-[10px] text-ink-2 hover:bg-[var(--ds-well)] disabled:opacity-50"
+          className="text-ink-2 flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-[var(--ds-well)] disabled:opacity-50"
           disabled={busy || !editorView}
         >
           <HugeiconsIcon className="size-4" icon={Image02Icon} />
