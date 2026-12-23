@@ -57,14 +57,15 @@ export const MobileLayout = () => {
         open={previewOpen}
       >
         <DrawerContent className="min-h-[85vh]">
-          <DrawerHeader>
+          <DrawerHeader className="p-0">
             <DrawerTitle className="sr-only">图片预览</DrawerTitle>
             <DrawerDescription className="sr-only">
               预览并导出分页图片
             </DrawerDescription>
           </DrawerHeader>
-          <div className="flex-1 overflow-x-hidden overflow-y-auto pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div className="mt-3 flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto pb-[env(safe-area-inset-bottom)]">
             <PreviewCard
+              className="h-auto min-h-[420px] flex-1"
               closeDrawerOnOpenSettings
               onOpenSettings={handleOpenSettings}
             />

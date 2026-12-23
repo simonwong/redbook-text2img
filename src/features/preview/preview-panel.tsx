@@ -10,10 +10,8 @@ import {
   useRef,
   useState,
 } from "react";
-import {
-  type ImageSegment,
-  parseMarkdownToImages,
-} from "@/lib/markdown-parser";
+import type { ImageSegment } from "@/lib/markdown-parser";
+import { parseMarkdownToImages } from "@/lib/markdown-parser";
 import { styleSystem } from "@/lib/style-system/style-system";
 import { useMarkdownContentStore } from "@/store/markdown-content";
 import { usePaginationStore } from "@/store/pagination";
@@ -28,9 +26,13 @@ import { useImageExport } from "./hooks/use-image-export";
 import { ImagePreview } from "./image-preview";
 import { OverflowCutLine } from "./overflow-cut-line";
 import { PreviewActionBar } from "./preview-action-bar";
+import { PreviewMat } from "./preview-mat";
 import { PreviewPager } from "./preview-pager";
 import "./index.css";
 import { cn, sanitizeFilename } from "@/lib/utils";
+
+const surfaceClassName =
+  "ds-panel ds-mat relative flex h-full min-h-0 flex-col overflow-hidden";
 
 interface AvailableBox {
   height: number;
@@ -266,106 +268,107 @@ export const PreviewPanel = ({
 
   if (segments.length === 0) {
     return (
-      <div className={cn("ds-frame h-full min-h-0", className)}>
-        <div className="ds-pane ds-mat relative flex min-h-0 flex-col items-center justify-center overflow-hidden">
-          <div
-            className="ds-card-rim relative flex max-h-full max-w-full flex-col items-center justify-center gap-3 bg-white"
-            style={{
-              borderRadius: cardRadius,
-              height: card.height,
-              width: card.width,
-            }}
-          >
-            <HugeiconsIcon className="size-10 text-ink-3" icon={FileText} />
-            <p className="text-[13px] text-ink-2">在左侧输入 Markdown</p>
-            <p className="text-[11.5px] text-ink-3">使用 --- 分割不同图片</p>
-          </div>
+      <div
+        className={cn(
+          surfaceClassName,
+          "items-center justify-center",
+          className
+        )}
+      >
+        <PreviewMat />
+        <div
+          className="ds-card-rim relative flex max-h-full max-w-full flex-col items-center justify-center gap-3 bg-white"
+          style={{
+            borderRadius: cardRadius,
+            height: card.height,
+            width: card.width,
+          }}
+        >
+          <HugeiconsIcon className="text-ink-3 size-10" icon={FileText} />
+          <p className="text-ink-2 text-[13px]">在左侧输入 Markdown</p>
+          <p className="text-ink-3 text-[12px]">使用 --- 分割不同图片</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className={cn("ds-frame h-full min-h-0", className)}>
-      <div className="ds-pane ds-mat relative flex min-h-0 flex-col overflow-hidden">
-        {autoSplit ? (
-          <AutoSplitLayer
-            onPages={handleSplitPages}
-            segments={sourceSegments}
-          />
-        ) : null}
+    <div className={cn(surfaceClassName, className)}>
+      <PreviewMat />
+      {autoSplit ? (
+        <AutoSplitLayer onPages={handleSplitPages} segments={sourceSegments} />
+      ) : null}
 
-        <ExportError message={exportError} />
-        <ExportProgressBar
-          current={exportProgress.current}
-          isExporting={isExporting && exportProgress.total > 0}
-          total={exportProgress.total}
-        />
+      <ExportError message={exportError} />
+      <ExportProgressBar
+        current={exportProgress.current}
+        isExporting={isExporting && exportProgress.total > 0}
+        total={exportProgress.total}
+      />
 
+      <div
+        className="relative flex min-h-0 flex-1 items-center justify-center px-5 pt-[26px] pb-3"
+        ref={previewAreaRef}
+      >
+        {/* 外框只有阴影与 1px 极淡描边；白边由 cardFrame 配置进入导出节点 */}
         <div
-          className="relative flex min-h-0 flex-1 items-center justify-center px-5 pt-[26px] pb-3"
-          ref={previewAreaRef}
+          className="ds-card-rim relative"
+          style={{ borderRadius: cardRadius, width: card.width * scale }}
         >
-          {/* 外框只有阴影与 1px 极淡描边；白边由 cardFrame 配置进入导出节点 */}
           <div
-            className="ds-card-rim relative"
-            style={{ borderRadius: cardRadius, width: card.width * scale }}
+            className="relative w-full overflow-hidden"
+            style={{ borderRadius: cardRadius }}
           >
             <div
-              className="relative w-full overflow-hidden"
-              style={{ borderRadius: cardRadius }}
+              className="relative origin-top-left"
+              style={{
+                height: card.height * scale,
+                transform: scale < 1 ? `scale(${scale})` : undefined,
+                // 缩小时保持卡片完整布局宽度参与缩放，否则内层 overflow 会先把卡片裁短
+                width: card.width,
+              }}
             >
-              <div
-                className="relative origin-top-left"
-                style={{
-                  height: card.height * scale,
-                  transform: scale < 1 ? `scale(${scale})` : undefined,
-                  // 缩小时保持卡片完整布局宽度参与缩放，否则内层 overflow 会先把卡片裁短
-                  width: card.width,
-                }}
-              >
-                <ExportSuccessOverlay
-                  onDone={clearExportSuccess}
-                  visible={exportSuccess}
+              <ExportSuccessOverlay
+                onDone={clearExportSuccess}
+                visible={exportSuccess}
+              />
+              {activeSegment ? (
+                <ImagePreview
+                  contentRef={contentRef}
+                  pageNumber={{
+                    current: clampedIndex + 1,
+                    total: segments.length,
+                  }}
+                  ref={imageRef}
+                  segment={activeSegment}
                 />
-                {activeSegment ? (
-                  <ImagePreview
-                    contentRef={contentRef}
-                    pageNumber={{
-                      current: clampedIndex + 1,
-                      total: segments.length,
-                    }}
-                    ref={imageRef}
-                    segment={activeSegment}
-                  />
-                ) : null}
-                {/* 裁切线贴着内容区底边，在缩放层内随卡片缩放，但是导出节点的兄弟，绝不进导出图 */}
-                {overflow.isOverflowing && !activeSegment?.isImagePage ? (
-                  <OverflowCutLine
-                    onAutoSplit={autoSplit ? undefined : enableAutoSplit}
-                    top={overflow.cutOffset}
-                  />
-                ) : null}
-              </div>
+              ) : null}
+              {/* 裁切线贴着内容区底边，在缩放层内随卡片缩放，但是导出节点的兄弟，绝不进导出图 */}
+              {overflow.isOverflowing && !activeSegment?.isImagePage ? (
+                <OverflowCutLine
+                  onAutoSplit={autoSplit ? undefined : enableAutoSplit}
+                  top={overflow.cutOffset}
+                />
+              ) : null}
             </div>
           </div>
         </div>
+      </div>
 
-        <div className="relative flex flex-col items-center gap-2 px-2.5 pb-3">
-          <PreviewPager
-            activeIndex={clampedIndex}
-            onSelect={setActiveSegmentIndex}
-            segmentIds={segmentIds}
-          />
-          <PreviewActionBar
-            closeDrawerOnSettings={closeDrawerOnOpenSettings}
-            isExporting={isExporting}
-            onExportAll={handleExportAll}
-            onExportCurrent={handleExportCurrent}
-            onToggleSettings={onOpenSettings ?? toggleSettings}
-            segmentCount={segments.length}
-          />
-        </div>
+      <div className="relative flex flex-col items-center gap-2 px-2.5 pb-3">
+        <PreviewPager
+          activeIndex={clampedIndex}
+          onSelect={setActiveSegmentIndex}
+          segmentIds={segmentIds}
+        />
+        <PreviewActionBar
+          closeDrawerOnSettings={closeDrawerOnOpenSettings}
+          isExporting={isExporting}
+          onExportAll={handleExportAll}
+          onExportCurrent={handleExportCurrent}
+          onToggleSettings={onOpenSettings ?? toggleSettings}
+          segmentCount={segments.length}
+        />
       </div>
     </div>
   );

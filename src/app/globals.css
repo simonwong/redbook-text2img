@@ -57,8 +57,6 @@
   --ds-surface: #fff;
   --ds-panel-top: #f7f7f6;
   --ds-panel-bottom: #f7f7f6;
-  --ds-pane-bottom: #f7f7f6;
-  --ds-pane-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.04);
   --ds-panel-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.06);
   --ds-chip-bg: #fff;
   --ds-input-bg: #fff;
@@ -104,13 +102,14 @@
   --ds-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
 
   /* 阴影 */
-  --ds-sh-frame:
-    inset 0 0 0 1px rgba(23, 24, 26, 0.08), 0 1px 2px rgba(23, 24, 26, 0.04);
   --ds-sh-raised:
     0 0 0 1px rgba(23, 24, 26, 0.1), 0 1px 2px rgba(23, 24, 26, 0.06),
     0 6px 14px -8px rgba(23, 24, 26, 0.16);
   --ds-sh-pop:
     0 1px 2px rgba(23, 24, 26, 0.06), 0 18px 40px -16px rgba(23, 24, 26, 0.26);
+  --ds-sh-modal:
+    0 0 0 1px rgba(23, 24, 26, 0.06), 0 2px 4px rgba(23, 24, 26, 0.04),
+    0 28px 64px -24px rgba(23, 24, 26, 0.4);
   --ds-sh-sheet:
     0 1px 2px rgba(60, 40, 120, 0.06), 0 20px 40px -20px rgba(80, 60, 160, 0.35);
   --ds-sh-chip:
@@ -150,8 +149,6 @@
   --ds-surface: #242528;
   --ds-panel-top: #18191b;
   --ds-panel-bottom: #18191b;
-  --ds-pane-bottom: #18191b;
-  --ds-pane-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
   --ds-panel-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
   --ds-chip-bg: #35363a;
   --ds-input-bg: #1f2023;
@@ -183,13 +180,14 @@
     rgba(142, 164, 255, 0) 70%
   );
 
-  --ds-sh-frame: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
   --ds-sh-raised:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     0 0 0 1px rgba(255, 255, 255, 0.09), 0 1px 2px rgba(0, 0, 0, 0.4),
     0 6px 14px -8px rgba(0, 0, 0, 0.7);
   --ds-sh-pop:
     0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+  --ds-sh-modal:
+    0 0 0 1px rgba(255, 255, 255, 0.1), 0 28px 64px -24px rgba(0, 0, 0, 0.9);
   --ds-sh-sheet:
     0 1px 2px rgba(0, 0, 0, 0.4), 0 20px 40px -20px rgba(0, 0, 0, 0.7);
   --ds-sh-chip:
@@ -269,28 +267,14 @@
 }
 
 @layer components {
-  /* ---- 材质 1：frame（3px 窄边）+ pane（磨砂内面） ---- */
-  .ds-frame {
-    display: flex;
-    padding: 3px;
-    background: var(--ds-surface);
+  /* ---- 材质 1：modal（使用说明弹窗；抽屉用同一组圆角、底色与投影） ---- */
+  .ds-modal {
+    background: var(--ds-ground);
     border-radius: 24px;
-    box-shadow: var(--ds-sh-frame);
-  }
-  .ds-pane {
-    flex: 1 1 0;
-    min-width: 0;
-    min-height: 0;
-    background: linear-gradient(
-      180deg,
-      var(--ds-panel-top) 0%,
-      var(--ds-pane-bottom) 100%
-    );
-    border-radius: 21px;
-    box-shadow: var(--ds-pane-shadow);
+    box-shadow: var(--ds-sh-modal);
   }
 
-  /* ---- 材质 2：panel（无边磨砂面，编辑器 / 设置面板） ---- */
+  /* ---- 材质 2：panel（编辑器 / 预览 / 设置面板，三栏同一种面） ---- */
   .ds-panel {
     background: linear-gradient(
       180deg,
@@ -372,11 +356,12 @@
     box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.3);
   }
 
-  /* ---- 材质 5：mat（点阵工作台，只在预览内面） ----
-     中性底色上一层细点阵，像一块裁切垫：预览区的主角是卡片，背景只交代「卡片放在台面上」 */
+  /* ---- 材质 5：mat（点阵台面，叠在预览的 panel 上） ----
+     中性底色上一层细点阵，像一块裁切垫：预览区的主角是卡片，背景只交代「卡片放在台面上」。
+     18px 的间距与 PreviewMat 的 6px 互动点阵对齐，要改一起改 */
   .ds-mat {
     position: relative;
-    background-color: #f7f7f6;
+    background-color: var(--ds-panel-top);
     background-image: radial-gradient(
       rgba(17, 17, 20, 0.13) 1px,
       transparent 1.2px
@@ -384,7 +369,6 @@
     background-size: 18px 18px;
   }
   .dark .ds-mat {
-    background-color: #141517;
     background-image: radial-gradient(
       rgba(255, 255, 255, 0.1) 1px,
       transparent 1.2px

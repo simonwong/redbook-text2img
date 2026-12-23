@@ -4,9 +4,7 @@
  */
 export const LayoutSkeleton = () => (
   <div aria-hidden="true" className="flex h-full min-h-0 gap-3">
-    <div className="ds-panel h-full min-h-0 flex-1 md:min-w-[400px] md:max-w-[640px] md:basis-[400px]" />
-    <div className="ds-frame hidden h-full min-h-0 min-w-0 flex-1 basis-[427px] md:flex">
-      <div className="ds-pane" />
-    </div>
+    <div className="ds-panel h-full min-h-0 flex-1 md:max-w-[640px] md:min-w-[400px] md:basis-[400px]" />
+    <div className="ds-panel ds-mat hidden h-full min-h-0 min-w-0 flex-1 basis-[421px] md:block" />
   </div>
 );

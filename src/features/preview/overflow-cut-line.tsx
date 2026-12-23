@@ -27,13 +27,13 @@ export const OverflowCutLine = ({ onAutoSplit, top }: OverflowCutLineProps) => (
       className="absolute inset-x-3 top-0 border-t-[1.5px] border-dashed border-amber-500/80"
     />
     <div className="flex -translate-y-1/2 items-center gap-1.5">
-      <div className="ds-raised flex h-[22px] items-center gap-1 rounded-full pr-2.5 pl-2 text-[10.5px] font-semibold text-amber-700 dark:text-amber-400">
+      <div className="ds-raised flex h-[22px] items-center gap-1 rounded-full pr-2.5 pl-2 text-[11px] font-semibold text-amber-700 dark:text-amber-400">
         <HugeiconsIcon className="size-3 shrink-0" icon={Alert02Icon} />
         <span>以下内容导出时被截断，用 --- 分页</span>
       </div>
       {onAutoSplit ? (
         <button
-          className="bg-ink focus-visible:outline-focus pointer-events-auto flex h-[22px] items-center rounded-full px-2.5 text-[10.5px] font-semibold text-[var(--ds-on-ink)] shadow-[0_2px_6px_-2px_rgba(17,17,20,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="bg-ink focus-visible:outline-focus pointer-events-auto flex h-[22px] items-center rounded-full px-2.5 text-[11px] font-semibold text-[var(--ds-on-ink)] shadow-[0_2px_6px_-2px_rgba(17,17,20,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
           onClick={onAutoSplit}
           type="button"
         >
