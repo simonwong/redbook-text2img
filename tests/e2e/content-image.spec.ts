@@ -1,10 +1,13 @@
 import { readFile } from "node:fs/promises";
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import JSZip from "jszip";
 
-const smallWidth = /width: 40%/;
-const radiusLabel = /^圆角/;
-const shadowLabel = /^阴影/;
+/** Chrome 161 起 flex-start 的计算值写作 flow-start */
+const flexStartPattern = /^(?:flex|flow)-start$/u;
+const smallWidth = /width: 40%/u;
+const radiusLabel = /^圆角/u;
+const shadowLabel = /^阴影/u;
 
 async function seed(page: Page, content = "正文前\n\n正文后") {
   await page.addInitScript((markdown) => {
@@ -438,7 +441,7 @@ test("图片行选项改写参数、更新布局并逐次撤销，离开即隐�
   await options.getByText("小", { exact: true }).click();
   await expect(editor).toContainText("?align=left&size=s");
   const figure = page.locator(".img-preview figure");
-  await expect(figure).toHaveCSS("justify-content", "flex-start");
+  await expect(figure).toHaveCSS("justify-content", flexStartPattern);
   const widthRatio = await figure.evaluate((element) => {
     const container = element.firstElementChild;
     if (!container) {
