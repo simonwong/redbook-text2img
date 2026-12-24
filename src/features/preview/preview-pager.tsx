@@ -50,7 +50,7 @@ export const PreviewPager = ({
             className={cn(
               "focus-visible:outline-focus flex size-[30px] shrink-0 items-center justify-center rounded-full text-[12px] font-medium tabular-nums transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
               index === activeIndex
-                ? "bg-ink text-[var(--ds-on-ink)] shadow-[0_2px_6px_-2px_rgba(17,17,20,0.35)]"
+                ? "ds-ink-chip"
                 : "text-ink-2 hover:text-ink hover:bg-[var(--ds-well)]"
             )}
             key={segmentId}

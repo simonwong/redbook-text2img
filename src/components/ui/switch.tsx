@@ -30,10 +30,10 @@ export const Switch = ({
       aria-hidden="true"
       className={cn(
         "flex h-[18px] w-[30px] shrink-0 items-center rounded-full p-[2px] transition-colors duration-150 ease-out",
-        // 关态也要看得见：实心槽 + 内描边，避免只剩一块空白
+        // 关态也要看得见：凹槽之外再加一圈内描边，避免只剩一块空白
         checked
-          ? "bg-ink"
-          : "bg-[var(--ds-line-strong)] shadow-[inset_0_0_0_1px_var(--ds-line-strong)]"
+          ? "bg-ink shadow-[var(--ds-sh-well)]"
+          : "bg-[var(--ds-line-strong)] shadow-[inset_0_0_0_1px_var(--ds-line-strong),var(--ds-sh-well)]"
       )}
     >
       <SwitchPrimitive.Thumb

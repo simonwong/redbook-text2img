@@ -53,11 +53,16 @@
   --ds-line-strong: rgba(23, 24, 26, 0.1);
   --ds-well: rgba(23, 24, 26, 0.055);
 
-  /* 面与可点击控件 */
+  /*
+   * 面与可点击控件。整个界面只有一盏从上方来的灯：凸起的面上亮下暗，凹槽上沿有影、下沿有光。
+   * 幅度以「单看注意不到」为准；渐隐遮罩 --ds-fade 要与 panel-bottom 同色，一起改
+   */
   --ds-surface: #fff;
-  --ds-panel-top: #f7f7f6;
-  --ds-panel-bottom: #f7f7f6;
+  --ds-raised-fill: linear-gradient(180deg, #fff, #fafaf9);
+  --ds-panel-top: #f8f8f7;
+  --ds-panel-bottom: #f4f4f3;
   --ds-panel-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.06);
+  --ds-mat-dot: rgba(17, 17, 20, 0.13);
   --ds-chip-bg: #fff;
   --ds-input-bg: #fff;
   --ds-input-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.1);
@@ -67,8 +72,8 @@
   --ds-sheet-in-highlight: inset 0 1px 0 #fff;
 
   /* 渐隐遮罩 */
-  --ds-fade: rgba(247, 247, 246, 0.95);
-  --ds-fade-0: rgba(247, 247, 246, 0);
+  --ds-fade: rgba(244, 244, 243, 0.95);
+  --ds-fade-0: rgba(244, 244, 243, 0);
 
   /* 渐变 */
   --ds-grad-rim: linear-gradient(
@@ -93,6 +98,16 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1.5px 0 rgba(0, 0, 0, 0.5),
     0 0 0 1px #0c0c0e, 0 1px 2px rgba(0, 0, 0, 0.3),
     0 10px 20px -10px rgba(23, 24, 26, 0.55);
+  /* 墨色小块只留内侧的光影：它常在横向滚动容器里，外阴影会被裁平 */
+  --ds-sh-ink-chip:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
+  /* 凹槽：上沿内阴影 + 下沿亮边 */
+  --ds-sh-well:
+    inset 0 1px 2px rgba(23, 24, 26, 0.09),
+    inset 0 0 0 1px rgba(23, 24, 26, 0.03), 0 1px 0 #fff;
+  /* 刻线：一条暗线紧贴一条亮线。白底上亮线几乎不可见，不为它把底色调灰 */
+  --ds-groove-shade: rgba(23, 24, 26, 0.1);
+  --ds-groove-light: #fff;
   /* 白色按钮悬停时从顶边透出的一点光 */
   --ds-hover-glow: radial-gradient(
     90px circle at 50% 0%,
@@ -147,9 +162,11 @@
   --ds-well: rgba(255, 255, 255, 0.06);
 
   --ds-surface: #242528;
-  --ds-panel-top: #18191b;
-  --ds-panel-bottom: #18191b;
+  --ds-raised-fill: linear-gradient(180deg, #27282b, #222326);
+  --ds-panel-top: #1a1b1d;
+  --ds-panel-bottom: #161719;
   --ds-panel-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --ds-mat-dot: rgba(255, 255, 255, 0.1);
   --ds-chip-bg: #35363a;
   --ds-input-bg: #1f2023;
   --ds-input-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
@@ -158,8 +175,8 @@
   --ds-sheet-in-bg: rgba(30, 30, 36, 0.94);
   --ds-sheet-in-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 
-  --ds-fade: rgba(24, 25, 27, 0.95);
-  --ds-fade-0: rgba(24, 25, 27, 0);
+  --ds-fade: rgba(22, 23, 25, 0.95);
+  --ds-fade-0: rgba(22, 23, 25, 0);
 
   --ds-grad-rim: linear-gradient(
     180deg,
@@ -174,6 +191,11 @@
   --ds-sh-ink:
     inset 0 1px 0 #fff, inset 0 -1.5px 0 rgba(0, 0, 0, 0.18),
     0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 20px -10px rgba(0, 0, 0, 0.8);
+  --ds-sh-ink-chip: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+  --ds-sh-well:
+    inset 0 1px 2px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ds-groove-shade: rgba(0, 0, 0, 0.5);
+  --ds-groove-light: rgba(255, 255, 255, 0.09);
   --ds-hover-glow: radial-gradient(
     90px circle at 50% 0%,
     rgba(142, 164, 255, 0.22),
@@ -287,7 +309,7 @@
 
   /* ---- 材质 3：raised（可点击面） ---- */
   .ds-raised {
-    background: var(--ds-surface);
+    background: var(--ds-raised-fill);
     box-shadow: var(--ds-sh-raised);
   }
   /* 主操作：墨色立体按钮，一组操作里只放一个 */
@@ -295,6 +317,12 @@
     color: var(--ds-on-ink);
     background: var(--ds-ink-fill);
     box-shadow: var(--ds-sh-ink);
+  }
+  /* 与主操作同一种材质的小块：页码选中项 */
+  .ds-ink-chip {
+    color: var(--ds-on-ink);
+    background: var(--ds-ink-fill);
+    box-shadow: var(--ds-sh-ink-chip);
   }
 
   /* ---- 按压动效：所有按钮共用，按下回弹；raised / ink / mesh-glass 悬停时上浮 1px ---- */
@@ -309,7 +337,7 @@
       filter 0.2s ease;
   }
   .ds-press.ds-raised:hover {
-    background-image: var(--ds-hover-glow);
+    background-image: var(--ds-hover-glow), var(--ds-raised-fill);
   }
   .ds-press.ds-ink:hover,
   .ds-press.ds-mesh-glass:hover {
@@ -350,10 +378,13 @@
   }
   .ds-well-inset {
     background: var(--ds-well);
-    box-shadow: inset 0 0 0 1px rgba(23, 24, 26, 0.03);
+    box-shadow: var(--ds-sh-well);
   }
-  .dark .ds-well-inset {
-    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.3);
+  /* 竖向刻线，配合 Separator 使用 */
+  .ds-groove {
+    width: 1px;
+    background: var(--ds-groove-shade);
+    box-shadow: 1px 0 0 var(--ds-groove-light);
   }
 
   /* ---- 材质 5：mat（点阵台面，叠在预览的 panel 上） ----
@@ -361,18 +392,16 @@
      18px 的间距与 PreviewMat 的 6px 互动点阵对齐，要改一起改 */
   .ds-mat {
     position: relative;
-    background-color: var(--ds-panel-top);
-    background-image: radial-gradient(
-      rgba(17, 17, 20, 0.13) 1px,
-      transparent 1.2px
-    );
-    background-size: 18px 18px;
-  }
-  .dark .ds-mat {
-    background-image: radial-gradient(
-      rgba(255, 255, 255, 0.1) 1px,
-      transparent 1.2px
-    );
+    background-image:
+      radial-gradient(var(--ds-mat-dot) 1px, transparent 1.2px),
+      linear-gradient(
+        180deg,
+        var(--ds-panel-top) 0%,
+        var(--ds-panel-bottom) 100%
+      );
+    background-size:
+      18px 18px,
+      100% 100%;
   }
 
   /* ---- 材质 6：sheet（玻璃 + 2px 渐变边），只用于导出浮层 ---- */
