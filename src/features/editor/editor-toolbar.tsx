@@ -16,7 +16,8 @@ import {
   TextBoldIcon,
   TextItalicIcon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { IconSvgElement } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Fragment, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -35,11 +36,8 @@ import {
 import { TemplatePicker } from "./template-picker";
 import { ToolbarButton } from "./toolbar-button";
 import { ToolbarOverflowMenu } from "./toolbar-overflow-menu";
-import {
-  isVisibleAt,
-  type ToolbarTier,
-  useToolbarTier,
-} from "./use-toolbar-tier";
+import type { ToolbarTier } from "./use-toolbar-tier";
+import { isVisibleAt, useToolbarTier } from "./use-toolbar-tier";
 
 interface EditorToolbarProps {
   editorView: EditorView | null;
