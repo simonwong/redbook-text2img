@@ -15,6 +15,7 @@ import { XiaohongshuIcon } from "./icons/xiaohongshu-icon";
 import { ThemeToggle } from "./theme-toggle";
 import { Button } from "./ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
+import { Separator } from "./ui/separator";
 
 /** 顶栏右侧：与导航同款的胶囊，图标是工具，带文字的是找到作者 */
 export const HeaderActions = () => (
@@ -44,10 +45,7 @@ export const HeaderActions = () => (
       />
     </Button>
 
-    <span
-      aria-hidden="true"
-      className="mx-1 h-4 w-px bg-[var(--ds-line-strong)] max-sm:hidden"
-    />
+    <Separator className="max-sm:hidden" />
 
     <Popover>
       <PopoverTrigger

@@ -7,6 +7,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Tooltip } from "@/components/tooltip";
 import { Button } from "@/components/ui/button";
 import { DrawerClose } from "@/components/ui/drawer";
+import { Separator } from "@/components/ui/separator";
 
 interface PreviewActionBarProps {
   closeDrawerOnSettings?: boolean;
@@ -61,10 +62,7 @@ export const PreviewActionBar = ({
           全部
         </Button>
       </Tooltip>
-      <div
-        aria-hidden="true"
-        className="mx-1 h-4 w-px shrink-0 bg-[var(--ds-line-strong)]"
-      />
+      <Separator />
       <Tooltip content="设置样式">
         {closeDrawerOnSettings ? (
           <DrawerClose asChild>{settingsButton}</DrawerClose>

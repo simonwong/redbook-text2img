@@ -16,9 +16,11 @@ import {
   TextBoldIcon,
   TextItalicIcon,
 } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon, type IconSvgElement } from "@hugeicons/react";
+import type { IconSvgElement } from "@hugeicons/react";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { Fragment, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 import { useMarkdownContentStore } from "@/store/markdown-content";
 import { AutoSplitToggle } from "./auto-split-toggle";
 import { InsertImageButton } from "./insert-image-button";
@@ -34,12 +36,8 @@ import {
 import { TemplatePicker } from "./template-picker";
 import { ToolbarButton } from "./toolbar-button";
 import { ToolbarOverflowMenu } from "./toolbar-overflow-menu";
-import { ToolbarSeparator } from "./toolbar-separator";
-import {
-  isVisibleAt,
-  type ToolbarTier,
-  useToolbarTier,
-} from "./use-toolbar-tier";
+import type { ToolbarTier } from "./use-toolbar-tier";
+import { isVisibleAt, useToolbarTier } from "./use-toolbar-tier";
 
 interface EditorToolbarProps {
   editorView: EditorView | null;
@@ -157,7 +155,7 @@ export const EditorToolbar = ({ editorView }: EditorToolbarProps) => {
             {showSeparators &&
             index > 0 &&
             shownTools[index - 1].group !== tool.group ? (
-              <ToolbarSeparator />
+              <Separator className="mx-1.5" />
             ) : null}
             <ToolbarButton
               icon={tool.icon}
@@ -167,7 +165,7 @@ export const EditorToolbar = ({ editorView }: EditorToolbarProps) => {
           </Fragment>
         ))}
         <AutoSplitToggle />
-        {showSeparators ? <ToolbarSeparator /> : null}
+        {showSeparators ? <Separator className="mx-1.5" /> : null}
         <InsertImageButton editorView={editorView} />
         {overflowItems.length > 0 ? (
           <ToolbarOverflowMenu items={overflowItems} />
