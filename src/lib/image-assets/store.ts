@@ -39,7 +39,18 @@ export function createMemoryImageStore(): ImageAssetStore {
   };
 }
 
-export async function createIndexedDBImageStore(): Promise<ImageAssetStore> {
+function isClosedDatabaseError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "name" in error &&
+    error.name === "InvalidStateError"
+  );
+}
+
+export async function createIndexedDBImageStore(
+  onClose?: () => void
+): Promise<ImageAssetStore> {
   const database = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open("redbook-image-assets", 1);
     request.onupgradeneeded = () => {
@@ -49,14 +60,37 @@ export async function createIndexedDBImageStore(): Promise<ImageAssetStore> {
     request.onblocked = () => reject(new Error("图片库被其他标签页占用"));
     request.onsuccess = () => resolve(request.result);
   });
-  database.onversionchange = () => database.close();
+  let closed = false;
+  const handleClose = () => {
+    if (closed) {
+      return;
+    }
+    closed = true;
+    onClose?.();
+  };
+  database.onversionchange = () => {
+    database.close();
+    handleClose();
+  };
+  database.onclose = () => {
+    handleClose();
+  };
 
   function transact<T>(
     mode: IDBTransactionMode,
     operation: (store: IDBObjectStore) => IDBRequest<T>
   ): Promise<T> {
     return new Promise((resolve, reject) => {
-      const transaction = database.transaction("assets", mode);
+      let transaction: IDBTransaction;
+      try {
+        transaction = database.transaction("assets", mode);
+      } catch (error) {
+        if (isClosedDatabaseError(error)) {
+          handleClose();
+        }
+        reject(error);
+        return;
+      }
       const request = operation(transaction.objectStore("assets"));
       transaction.oncomplete = () => resolve(request.result);
       transaction.onabort = () => reject(transaction.error ?? request.error);

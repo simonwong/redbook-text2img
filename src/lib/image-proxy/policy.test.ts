@@ -27,6 +27,8 @@ describe("图片代理目标校验", () => {
     "10.0.0.1",
     "172.16.0.1",
     "172.31.255.255",
+    "192.0.0.1",
+    "192.0.2.1",
     "192.168.1.1",
     "169.254.169.254",
     "0.0.0.0",
@@ -89,6 +91,23 @@ describe("图片代理目标校验", () => {
         undefined,
         2
       )
+    ).toThrowError("INVALID_ADDRESS");
+  });
+  it("允许公网 192.0.x.x 地址（如 192.0.77.2），同时阻断 192.0.0.0/24 与 192.0.2.0/24", () => {
+    expect(
+      validateImageTarget("https://i0.wp.com/a.png", "editor.example", [
+        "192.0.77.2",
+      ]).hostname
+    ).toBe("i0.wp.com");
+    expect(() =>
+      validateImageTarget("https://images.example/a", "editor.example", [
+        "192.0.0.1",
+      ])
+    ).toThrowError("INVALID_ADDRESS");
+    expect(() =>
+      validateImageTarget("https://images.example/a", "editor.example", [
+        "192.0.2.1",
+      ])
     ).toThrowError("INVALID_ADDRESS");
   });
 });

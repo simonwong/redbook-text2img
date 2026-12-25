@@ -42,6 +42,8 @@ it("识别真实图片并提取去重资产 id，忽略代码和普通链接", (
   expect(
     imageReference.hasImages("`![代码](image:a)`\n\n[链接](image:b)")
   ).toBe(false);
+  // 实体编码的 image&#58; 仍走解析器校验，不被快速路径误判为 false
+  expect(imageReference.hasImages("![图](image&#58;a1b2c3d4e5)")).toBe(true);
 });
 
 it.each([

@@ -1,13 +1,25 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
 import { normalizeUri } from "micromark-util-sanitize-uri";
 import { imageReference } from "../image-reference";
+import { parseMarkdownToImages } from "../markdown-parser";
+
+/** 汇总整篇正文与按 --- 切分后各独立卡片中实际解析到的本地图片资产 ID，避免清理误删预览中可见的引用 */
+export function referencedImageIds(markdown: string): string[] {
+  const used = new Set(imageReference.ids(markdown));
+  for (const segment of parseMarkdownToImages(markdown)) {
+    for (const id of imageReference.ids(segment.content)) {
+      used.add(id);
+    }
+  }
+  return [...used];
+}
 
 export function unusedImageIds(ids: string[], markdown: string): string[] {
-  const used = new Set(imageReference.ids(markdown));
+  const used = new Set(referencedImageIds(markdown));
   return ids.filter((id) => !used.has(id));
 }
 
-const whitespace = /\s/;
+const whitespace = /\s/u;
 
 function destinationStart(raw: string): number {
   let depth = 1;
@@ -106,12 +118,35 @@ function locateRemoteImage(markdown: string, url: string) {
   };
 }
 
+const validationSentinel = "image:0000000000";
+
+function rewriteMatch(
+  markdown: string,
+  match: NonNullable<ReturnType<typeof locateRemoteImage>>,
+  source: string
+): string | null {
+  const rewritten =
+    markdown.slice(0, match.from) + source + markdown.slice(match.to);
+  const image = findImage(
+    rewritten,
+    (node) => node.position?.start.offset === match.node.position?.start.offset
+  );
+  return image?.url === source &&
+    image.alt === match.node.alt &&
+    image.title === match.node.title
+    ? rewritten
+    : null;
+}
+
 export function findRemoteImage(
   markdown: string,
   url: string
 ): { from: number; to: number } | null {
   const match = locateRemoteImage(markdown, url);
-  return match ? { from: match.from, to: match.to } : null;
+  if (!(match && rewriteMatch(markdown, match, validationSentinel))) {
+    return null;
+  }
+  return { from: match.from, to: match.to };
 }
 
 export function replaceRemoteImage(
@@ -123,15 +158,5 @@ export function replaceRemoteImage(
   if (!match) {
     return markdown;
   }
-  const rewritten =
-    markdown.slice(0, match.from) + source + markdown.slice(match.to);
-  const image = findImage(
-    rewritten,
-    (node) => node.position?.start.offset === match.node.position?.start.offset
-  );
-  return image?.url === source &&
-    image.alt === match.node.alt &&
-    image.title === match.node.title
-    ? rewritten
-    : markdown;
+  return rewriteMatch(markdown, match, source) ?? markdown;
 }

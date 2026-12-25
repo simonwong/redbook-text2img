@@ -110,3 +110,19 @@ it("同源拒绝码传到客户端", async () => {
     "FORBIDDEN_ORIGIN"
   );
 });
+
+it("直连读取 64 字节魔数，识别 mif1+avif 兼容品牌无需回落代理", async () => {
+  // 24-byte ftyp box: size=24, "ftyp", major="mif1", minor=0, compat=["miaf", "avif"] (avif at offset 20 >= 16)
+  const mif1Avif = Uint8Array.from([
+    0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70, 0x6d, 0x69, 0x66, 0x31,
+    0x00, 0x00, 0x00, 0x00, 0x6d, 0x69, 0x61, 0x66, 0x61, 0x76, 0x69, 0x66,
+  ]);
+  fetcher.mockResolvedValueOnce(
+    new Response(mif1Avif, {
+      headers: { "content-type": "image/avif" },
+    })
+  );
+  const blob = await fetchRemoteImage("https://images.example/photo.avif");
+  expect(blob.type).toBe("image/avif");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});

@@ -6,19 +6,20 @@ export interface ContentImageReference {
   size: "s" | "m" | "l" | "full";
 }
 
-const referencePattern = /^image:([a-zA-Z0-9_-]+)(?:\?([^#]*))?$/;
+const referencePattern = /^image:(?<id>[a-zA-Z0-9_-]+)(?:\?(?<query>[^#]*))?$/u;
 
 function parse(source: string): ContentImageReference | null {
   const match = referencePattern.exec(source);
-  if (!match) {
+  const id = match?.groups?.id;
+  if (!id) {
     return null;
   }
-  const params = new URLSearchParams(match[2]);
+  const params = new URLSearchParams(match.groups?.query);
   const align = params.get("align");
   const size = params.get("size");
   return {
     align: align === "left" || align === "right" ? align : "center",
-    id: match[1],
+    id,
     size: size === "s" || size === "m" || size === "l" ? size : "full",
   };
 }
@@ -66,6 +67,15 @@ export const imageReference = {
     return `image:${normalized.id}${query ? `?${query}` : ""}`;
   },
   hasImages(markdown: string): boolean {
+    if (
+      !(
+        markdown.includes("image:") ||
+        markdown.includes("&") ||
+        markdown.includes("\\")
+      )
+    ) {
+      return false;
+    }
     return imageReference.ids(markdown).length > 0;
   },
   ids(markdown: string): string[] {

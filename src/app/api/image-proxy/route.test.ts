@@ -1,12 +1,11 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { ImageImportError } from "../../../lib/image-proxy/errors";
+import { ImageImportError } from "../../../lib/image-assets/errors";
+import { GET } from "./route";
 
 const upstream = vi.hoisted(() => vi.fn());
 vi.mock("../../../lib/image-proxy/fetch-image", () => ({
   fetchImage: upstream,
 }));
-
-import { GET } from "./route";
 
 function request(site = "same-origin", url = "https://images.example/a") {
   return new Request(
@@ -126,4 +125,50 @@ it("同一来源一分钟内超过 30 次返回 429", async () => {
   const result = await limited();
   expect(result.status).toBe(429);
   expect(await result.json()).toEqual({ error: "RATE_LIMITED" });
+});
+
+it("限流优先读取 x-vercel-forwarded-for，其次 x-real-ip，防止伪造 x-forwarded-for 绕过", async () => {
+  upstream.mockRejectedValue(new ImageImportError("NOT_IMAGE"));
+  const sendWithVercelHeader = (attempt: number) =>
+    GET(
+      new Request(
+        "https://editor.example/api/image-proxy?url=https://a.example/a",
+        {
+          headers: {
+            "sec-fetch-site": "same-origin",
+            "x-forwarded-for": `203.0.113.${attempt}`,
+            "x-real-ip": `198.51.100.${attempt}`,
+            "x-vercel-forwarded-for": "198.51.100.250, 10.0.0.1",
+          },
+        }
+      )
+    );
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    // biome-ignore lint/performance/noAwaitInLoops: Requests are counted in order.
+    expect((await sendWithVercelHeader(attempt)).status).toBe(415);
+  }
+  const blocked = await sendWithVercelHeader(31);
+  expect(blocked.status).toBe(429);
+  expect(await blocked.json()).toEqual({ error: "RATE_LIMITED" });
+
+  const sendWithRealIp = (attempt: number) =>
+    GET(
+      new Request(
+        "https://editor.example/api/image-proxy?url=https://a.example/a",
+        {
+          headers: {
+            "sec-fetch-site": "same-origin",
+            "x-forwarded-for": `203.0.113.${100 + attempt}`,
+            "x-real-ip": "198.51.100.251",
+          },
+        }
+      )
+    );
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    // biome-ignore lint/performance/noAwaitInLoops: Requests are counted in order.
+    expect((await sendWithRealIp(attempt)).status).toBe(415);
+  }
+  const realIpBlocked = await sendWithRealIp(31);
+  expect(realIpBlocked.status).toBe(429);
+  expect(await realIpBlocked.json()).toEqual({ error: "RATE_LIMITED" });
 });
