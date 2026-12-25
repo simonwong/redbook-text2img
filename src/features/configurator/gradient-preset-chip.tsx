@@ -1,7 +1,7 @@
 "use client";
 
 import type { StyleConfiguration } from "@/lib/style-system/style-system";
-import { customGradientValue } from "@/lib/theme";
+import { formatGradientBackground } from "@/lib/style-system/style-system";
 import { cn } from "@/lib/utils";
 
 type CustomGradient = Extract<
@@ -36,7 +36,11 @@ export const GradientPresetChip = ({
       )}
       onClick={select}
       style={{
-        backgroundImage: customGradientValue(stops.from, stops.to, direction),
+        backgroundImage: formatGradientBackground(
+          stops.from,
+          stops.to,
+          direction
+        ),
       }}
       type="button"
     />

@@ -5,15 +5,16 @@
  * The public Style System Interface lives in src/lib/style-system.
  */
 
+import type { Properties as CSSProperties } from "csstype";
+import type { ContentImageReference } from "../image-reference";
+
 // ============================================================
 // Style Foundation
 // ============================================================
 
 export interface BackgroundStyle {
-  /** image 类型的平铺方式（受控图案背景）；缺省不平铺 */
-  repeat?: "repeat";
-  /** image 类型的铺放尺寸（受控图案背景）；缺省 cover */
-  size?: string;
+  /** 图片背景加载完成前的同色系兜底底色，避免切深色主题时短暂闪白 */
+  fallbackColor?: string;
   type: "solid" | "gradient" | "image";
   value: string;
 }
@@ -24,7 +25,8 @@ export type BackgroundPreset =
   | "night-aurora"
   | "warm-sun"
   | "cool-mist"
-  | "cherry-cream";
+  | "cherry-cream"
+  | "reading-paper";
 
 /** 自定义渐变方向（封闭集合，双色线性渐变） */
 export type GradientDirection = "vertical" | "horizontal" | "diagonal";
@@ -54,13 +56,13 @@ export type CanvasBackground =
 export interface TypographyStyle {
   baseFontSize: number; // 12-18
   lineHeight: number; // 1.4-2.0
-  // fontFamily 由 StyleAdjustments 动态生成，不在 FullStyle 中
+  // fontFamily 由 StyleConfiguration 动态生成，不在 FullStyle 中
 }
 
 export interface HeadingStyle {
   color: string;
   fontWeight: number; // 400-900
-  // alignment 由 StyleAdjustments 控制
+  // alignment 由 StyleConfiguration 控制
 }
 
 export interface ParagraphStyle {
@@ -150,8 +152,8 @@ export type CardFrame = "none" | "white";
 export type ImageRadius = "none" | "small" | "large";
 export type ImageShadow = "none" | "light" | "strong";
 
-/** Internal shape matching the resolved public style configuration */
-export interface StyleAdjustments {
+/** Public style configuration shared across Style System and Style Foundation */
+export interface StyleConfiguration {
   /** 强调色（6 位十六进制）：正文标题、加粗、列表标记、引用边线与链接共用 */
   readonly accentColor: string;
   readonly aspectRatio: CardAspectRatio;
@@ -163,6 +165,69 @@ export interface StyleAdjustments {
   readonly fontId: "sans" | "serif" | "kai" | "mono";
   readonly imageRadius: ImageRadius;
   readonly imageShadow: ImageShadow;
+}
+
+export interface CardStyle {
+  /**
+   * 白边层样式，即导出节点最外层；无白边时为 null，导出节点就是内容容器。
+   * 只使用 padding / background / border-radius / overflow，
+   * 保证 html2canvas-pro 逐属性可还原（docs/html2canvas-pitfalls.md）。
+   */
+  readonly frame: CSSProperties | null;
+  readonly height: number;
+  readonly width: number;
+}
+
+export interface FrostLayers {
+  /** 模糊的图片层，铺在内容下方 */
+  readonly blurLayer: CSSProperties;
+  /** 承载卡片内容的定位层，保证内容盖在两层之上 */
+  readonly contentLayer: CSSProperties;
+  /** 半透明纯色蒙层，压住对比度让文字可读 */
+  readonly veil: CSSProperties;
+}
+
+/** Generated CSS styles for Markdown rendering */
+export interface GeneratedStyles {
+  a: CSSProperties;
+  blockquote: CSSProperties;
+  /** 卡片尺寸与白边层：预览、溢出判定、缩放与导出都从这里读取 */
+  card: CardStyle;
+  code: CSSProperties;
+  container: CSSProperties;
+  content: CSSProperties;
+  em: CSSProperties;
+  figure: CSSProperties;
+  footer: CSSProperties;
+  /**
+   * 图片背景磨砂两层：模糊图片层与纯色蒙层，都铺在容器内、内容下方。
+   * 无磨砂时缺省，容器直接铺背景图。
+   */
+  frost?: FrostLayers;
+  h1: CSSProperties;
+  h2: CSSProperties;
+  h3: CSSProperties;
+  h4: CSSProperties;
+  h5: CSSProperties;
+  h6: CSSProperties;
+  imageLayout: Record<
+    ContentImageReference["align"],
+    Record<
+      ContentImageReference["size"],
+      { figure: CSSProperties; container: CSSProperties }
+    >
+  >;
+  imagePage: CSSProperties;
+  imagePageFooter: CSSProperties;
+  img: CSSProperties;
+  innerContainer: CSSProperties;
+  li: CSSProperties;
+  mark: CSSProperties;
+  ol: CSSProperties;
+  p: CSSProperties;
+  pre: CSSProperties;
+  strong: CSSProperties;
+  ul: CSSProperties;
 }
 
 // ============================================================
@@ -203,7 +268,7 @@ export interface ThemeInternals {
 
 /** Named built-in preset. Rendering details stay behind the Style Foundation. */
 export interface PresetTheme {
-  readonly configuration: StyleAdjustments;
+  readonly configuration: StyleConfiguration;
   readonly description?: string;
   readonly id: string;
   readonly internals?: ThemeInternals;

@@ -3,8 +3,9 @@
  * 卡片比例与白边的内部规则：把封闭的比例/边框选择变成导出节点的尺寸与层次。
  */
 
-import type { Properties as CSSProperties } from "csstype";
-import type { CardAspectRatio, CardFrame } from "./types";
+import type { CardAspectRatio, CardFrame, CardStyle } from "./types";
+
+export type { CardStyle } from "./types";
 
 /** 卡片逻辑宽度固定，高度由比例决定 */
 const cardWidth = 375;
@@ -22,17 +23,6 @@ const frameInnerRadius = 13;
 
 /** 无白边时导出节点自身的圆角 */
 const plainRadius = 12;
-
-export interface CardStyle {
-  /**
-   * 白边层样式，即导出节点最外层；无白边时为 null，导出节点就是内容容器。
-   * 只使用 padding / background / border-radius / overflow，
-   * 保证 html2canvas-pro 逐属性可还原（docs/html2canvas-pitfalls.md）。
-   */
-  readonly frame: CSSProperties | null;
-  readonly height: number;
-  readonly width: number;
-}
 
 export interface CardLayout {
   readonly card: CardStyle;

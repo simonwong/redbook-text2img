@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { isFrostExportSupported } from "@/lib/export/frost-support";
+import type { BackgroundFrost } from "@/lib/style-system/style-system";
 import { styleSystem } from "@/lib/style-system/style-system";
-import type { BackgroundFrost } from "@/lib/theme";
 import { useContentThemeStore } from "@/store/theme";
 import { ConfigurationField } from "./configuration-field";
 
@@ -81,6 +81,7 @@ export const FrostRow = ({ label, labelId }: FrostRowProps) => {
       onReset={resetFrost}
     >
       <SegmentedControl
+        describedBy={isSupported ? undefined : unsupportedNoticeId}
         disabled={!isSupported}
         labelledBy={labelId}
         onChange={changeFrost}

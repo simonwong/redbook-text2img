@@ -1,16 +1,21 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, expect, it } from "vitest";
-import { useMarkdownContentStore } from "@/store/markdown-content";
+import { beforeEach, expect, it, vi } from "vitest";
 import { ImageSettingsGroup } from "./image-settings-group";
 
-const initialState = useMarkdownContentStore.getInitialState();
-const initialContent = initialState.content;
-afterEach(() => {
-  initialState.content = initialContent;
+let mockedContent = "";
+
+vi.mock("@/store/markdown-content", () => ({
+  useMarkdownContentStore: (
+    selector: (state: { content: string }) => unknown
+  ) => selector({ content: mockedContent }),
+}));
+
+beforeEach(() => {
+  mockedContent = "";
 });
 
 it("正文含本地图片引用时显示图片设置标题和圆角阴影", () => {
-  initialState.content = "正文\n\n![配图](image:missing)";
+  mockedContent = "正文\n\n![配图](image:missing)";
   const html = renderToStaticMarkup(<ImageSettingsGroup />);
   expect(html).toContain('id="image-section-heading">图片设置</h2>');
   expect(html).toContain("圆角");
@@ -18,5 +23,11 @@ it("正文含本地图片引用时显示图片设置标题和圆角阴影", () =
 });
 
 it("正文无图且库为空时不渲染区块", () => {
+  mockedContent = "纯文本正文";
+  expect(renderToStaticMarkup(<ImageSettingsGroup />)).toBe("");
+});
+
+it("正文仅含外链图片且库为空时不渲染区块", () => {
+  mockedContent = "![外链](https://example.com/a.png)";
   expect(renderToStaticMarkup(<ImageSettingsGroup />)).toBe("");
 });

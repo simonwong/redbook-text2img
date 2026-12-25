@@ -1,8 +1,7 @@
 import type { EditorView, ViewUpdate } from "@codemirror/view";
-import { ExternalChange } from "@uiw/react-codemirror";
 import { useCallback, useEffect, useState } from "react";
-
-import { type CursorLine, readCursorLine } from "./cursor-line";
+import type { CursorLine } from "./cursor-line";
+import { readCursorLine } from "./cursor-line";
 
 export type { CursorLine } from "./cursor-line";
 
@@ -18,15 +17,16 @@ export function useCursorLine(editorView: EditorView | null) {
     []
   );
   const onUpdate = useCallback(
-    (update: ViewUpdate) => {
+    (update: ViewUpdate, isExternal = false) => {
       if (update.docChanged || update.selectionSet) {
         const userEvent =
+          !isExternal &&
           update.transactions.some(
             (tr) =>
               tr.isUserEvent("select") ||
               tr.isUserEvent("input") ||
               tr.isUserEvent("delete")
-          ) && !update.transactions.some((tr) => tr.annotation(ExternalChange));
+          );
         sync(update.view, userEvent, update.docChanged);
       }
     },

@@ -1,11 +1,13 @@
 "use client";
 
+import { ChevronLeftIcon } from "@/components/icons/chevron-left";
+import { MenuCircleIcon } from "@/components/icons/menu-circle";
+import { ShareIcon } from "@/components/icons/share";
 import type {
   RenderHeader,
   RenderStyle,
   ThemeCatalogItem,
 } from "@/lib/style-system/style-system";
-import { ChevronLeftIcon, MenuCircleIcon, ShareIcon } from "../preview/icons";
 
 interface ThemeThumbnailProps {
   bodyStyles: RenderStyle;
@@ -35,29 +37,35 @@ export const ThemeThumbnail = ({
       data-density={bodyStyles.container.fontSize}
       data-theme-thumbnail={theme.id}
     >
-      {headerBar && (
+      {coverStyles.frost ? (
+        <>
+          <div style={coverStyles.frost.blurLayer} />
+          <div style={coverStyles.frost.veil} />
+        </>
+      ) : null}
+      {headerBar ? (
         <div
-          className="flex h-4 shrink-0 items-center justify-between px-1.5"
+          className="relative z-[1] flex h-4 shrink-0 items-center justify-between px-1.5"
           data-theme-header="true"
           style={{ background: headerBar.background }}
         >
           <span>
-            {headerBar.icons.backArrow && (
+            {headerBar.icons.backArrow ? (
               <ChevronLeftIcon color={headerBar.iconColor} size={8} />
-            )}
+            ) : null}
           </span>
           <span className="flex gap-1">
-            {headerBar.icons.share && (
+            {headerBar.icons.share ? (
               <ShareIcon color={headerBar.iconColor} size={7} />
-            )}
-            {headerBar.icons.menu && (
+            ) : null}
+            {headerBar.icons.menu ? (
               <MenuCircleIcon color={headerBar.iconColor} size={7} />
-            )}
+            ) : null}
           </span>
         </div>
-      )}
+      ) : null}
       <div
-        className="flex min-h-0 flex-1 flex-col p-2"
+        className="relative z-[1] flex min-h-0 flex-1 flex-col p-2"
         style={{
           alignItems: coverStyles.content.alignItems,
           justifyContent: coverStyles.content.justifyContent,
@@ -70,7 +78,6 @@ export const ThemeThumbnail = ({
             color: coverStyles.h1.color,
             fontFamily: coverStyles.container.fontFamily,
             fontWeight: coverStyles.h1.fontWeight,
-            letterSpacing: coverStyles.h1.letterSpacing,
             textAlign: coverStyles.h1.textAlign,
           }}
         >

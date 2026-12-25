@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { imageInputError } from "@/features/editor/image-input";
+import { imageInputError } from "@/lib/image-assets/errors";
 import { imageAssets } from "@/lib/image-assets/image-assets";
 import {
   findRemoteImage,

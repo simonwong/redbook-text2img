@@ -5,10 +5,8 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { imageAssets } from "@/lib/image-assets/image-assets";
 import { imageReference } from "@/lib/image-reference";
-import {
-  type StyleConfiguration,
-  styleSystem,
-} from "@/lib/style-system/style-system";
+import type { StyleConfiguration } from "@/lib/style-system/style-system";
+import { styleSystem } from "@/lib/style-system/style-system";
 import { useMarkdownContentStore } from "@/store/markdown-content";
 import { CleanImagesButton } from "./clean-images-button";
 import { ConfigurationSegmentRow } from "./configuration-segment-row";
@@ -36,10 +34,7 @@ const shadowOptions = options.imageShadow.map((value) => ({
 
 export const ImageSettingsGroup = () => {
   const content = useMarkdownContentStore((state) => state.content);
-  const hasImages = useMemo(
-    () => imageReference.ids(content).length > 0,
-    [content]
-  );
+  const hasImages = useMemo(() => imageReference.hasImages(content), [content]);
   const [message, setMessage] = useState("");
   const dismissMessage = useCallback(() => setMessage(""), []);
   const [hasAssets, setHasAssets] = useState(false);
@@ -91,7 +86,7 @@ export const ImageSettingsGroup = () => {
           )}
           {confirmation}
           {message ? (
-            <div className="space-y-2 text-ink-2 text-xs">
+            <div className="text-ink-2 space-y-2 text-xs">
               <p role="status">{message}</p>
               <Button
                 onClick={dismissMessage}

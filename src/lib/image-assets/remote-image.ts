@@ -3,8 +3,7 @@ import {
   ImageImportError,
   isImageImportErrorCode,
   maxImageBytes,
-} from "../image-proxy/errors";
-
+} from "./errors";
 import { imageType } from "./image-type";
 
 async function directImage(url: string): Promise<Blob> {
@@ -25,7 +24,7 @@ async function directImage(url: string): Promise<Blob> {
   const parts: Uint8Array<ArrayBuffer>[] = [];
   let size = 0;
   try {
-    for (;;) {
+    while (true) {
       const next = await reader.read();
       if (next.done) {
         break;
@@ -38,7 +37,7 @@ async function directImage(url: string): Promise<Blob> {
     }
     const blob = new Blob(parts, { type });
     const detected = imageType(
-      new Uint8Array(await blob.slice(0, 16).arrayBuffer()),
+      new Uint8Array(await blob.slice(0, 64).arrayBuffer()),
       type
     );
     return blob.slice(0, blob.size, detected);
@@ -102,7 +101,7 @@ async function proxyImage(url: string): Promise<Blob> {
   let buffered = "";
   const state: ProxyImageState = { parts, size: 0, type: "" };
   try {
-    for (;;) {
+    while (true) {
       const next = await reader.read();
       if (next.done) {
         break;

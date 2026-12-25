@@ -1,4 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 
 async function open(page: Page) {
   await page.addInitScript(() =>
@@ -16,14 +17,15 @@ async function open(page: Page) {
 async function transfer(
   page: Page,
   transferKind: "paste" | "drop",
-  isImage = true
+  isImage = true,
+  plainText?: string
 ) {
   const position = await page.locator(".cm-line").first().boundingBox();
   if (!position) {
     throw new Error("Missing editor line");
   }
   return page.locator(".cm-content").evaluate(
-    async (element, { kind, image, x, y }) => {
+    async (element, { kind, image, text, x, y }) => {
       const data = new DataTransfer();
       let file: File;
       if (image) {
@@ -48,7 +50,9 @@ async function transfer(
         file = new File(["文件文本"], "text.txt", { type: "text/plain" });
       }
       data.items.add(file);
-      data.setData("text/plain", image ? "不应插入的文本" : "普通粘贴");
+      if (text !== undefined) {
+        data.setData("text/plain", text);
+      }
       const event =
         kind === "paste"
           ? new ClipboardEvent("paste", {
@@ -69,6 +73,7 @@ async function transfer(
     {
       image: isImage,
       kind: transferKind,
+      text: plainText ?? (isImage ? "paste.png" : "普通粘贴"),
       x: position.x + 2,
       y: position.y + position.height / 2,
     }
@@ -76,13 +81,21 @@ async function transfer(
 }
 
 for (const kind of ["paste", "drop"] as const) {
-  test(`${kind} 图片入库，阻止默认文本插入并一步撤销`, async ({ page }) => {
+  test(`${kind} 图片入库，阻止文件名文本插入并一步撤销`, async ({ page }) => {
     await open(page);
     const editor = page.locator(".cm-content");
     await editor.click();
     await page.keyboard.press("ControlOrMeta+End");
-    expect(await transfer(page, kind)).toBe(true);
+    expect(
+      await transfer(
+        page,
+        kind,
+        true,
+        kind === "paste" ? "paste.png" : "不应插入的文本"
+      )
+    ).toBe(true);
     await expect(editor).toContainText("image:");
+    await expect(editor).not.toContainText("paste.png");
     await expect(editor).not.toContainText("不应插入的文本");
     if (kind === "drop") {
       expect((await editor.innerText()).indexOf("image:")).toBeLessThan(
@@ -95,6 +108,17 @@ for (const kind of ["paste", "drop"] as const) {
     await expect(editor).toContainText("第一行");
   });
 }
+
+test("图文混贴同时保留正文与图片引用", async ({ page }) => {
+  await open(page);
+  const editor = page.locator(".cm-content");
+  await editor.click();
+  await page.keyboard.press("ControlOrMeta+End");
+  await transfer(page, "paste", true, "附带的正文内容");
+  await expect(editor).toContainText("附带的正文内容");
+  await expect(editor).toContainText("image:");
+  await expect(page.locator(".img-preview img")).toBeVisible();
+});
 
 test("非图片文件沿用默认文本粘贴与拖拽行为", async ({ page }) => {
   await open(page);

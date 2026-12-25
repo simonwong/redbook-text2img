@@ -1,3 +1,7 @@
+import { ImageBatchError } from "./batch-error";
+
+export { ImageBatchError } from "./batch-error";
+
 export const imageImportErrors = {
   FETCH_DENIED: {
     message: "该站点不允许抓取，请先保存图片后本地上传",
@@ -35,6 +39,15 @@ export function isImageImportErrorCode(
   value: unknown
 ): value is ImageImportErrorCode {
   return typeof value === "string" && Object.hasOwn(imageImportErrors, value);
+}
+
+export function imageInputError(error: unknown): string {
+  if (error instanceof ImageBatchError) {
+    return error.message;
+  }
+  return error instanceof ImageImportError
+    ? imageImportErrors[error.code].message
+    : "图片无法读取或存入，请换一张图片重试";
 }
 
 export const maxImageBytes = 4 * 1024 * 1024;

@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { type StyleConfiguration, styleSystem } from "./style-system";
+import type { StyleConfiguration } from "./style-system";
+import { styleSystem } from "./style-system";
 
-const unsafeCssValuePattern = /https?:|javascript:/i;
+const unsafeCssValuePattern = /https?:|javascript:/iu;
+const localImageUrlPattern =
+  /^url\("(?:data:image\/[^"]+|\/themes\/[\w-]+\.webp)"\)$/u;
 // 磨砂只能用 filter，backdrop-filter 在导出链路里被整体忽略
-const backdropPattern = /backdrop/i;
+const backdropPattern = /backdrop/iu;
 // 四种系统字体栈都必须给中文留回退，否则中文会掉进纯拉丁字库的兜底
 const chineseFallbackPattern =
-  /PingFang SC|Microsoft YaHei|Noto Sans SC|Noto Serif SC|Source Han Serif SC|SimSun|Kaiti SC|STKaiti|KaiTi|AR PL UKai CN|Noto Serif CJK SC/;
+  /PingFang SC|Microsoft YaHei|Noto Sans SC|Noto Serif SC|Source Han Serif SC|SimSun|Kaiti SC|STKaiti|KaiTi|AR PL UKai CN|Noto Serif CJK SC/u;
 
 const relativeLuminance = (hex: string): number => {
   const channels = [1, 3, 5].map((start) => {
@@ -31,7 +34,7 @@ const themeBackgrounds = [
   ["gradient-warm", { kind: "preset", preset: "warm-sun" }],
   ["gradient-cool", { kind: "preset", preset: "cool-mist" }],
   ["xiaohongshu-pink", { kind: "preset", preset: "cherry-cream" }],
-  ["reading-mode", { color: "#f9f5ea", kind: "solid" }],
+  ["reading-mode", { kind: "preset", preset: "reading-paper" }],
   ["apple-notes", { color: "#fbfbfb", kind: "solid" }],
 ] as const;
 const coverVerticalAlignments = {
@@ -732,7 +735,7 @@ describe("Style System Interface", () => {
   });
 
   it.each([
-    { color: "#f9f5ea", kind: "solid" },
+    { kind: "preset", preset: "reading-paper" },
     { color: "#fbfbfb", kind: "solid" },
     { kind: "preset", preset: "warm-sun" },
   ] as const)("只改背景 %# 不改变排版或顶栏", (background) => {
@@ -789,9 +792,9 @@ describe("Style System Interface", () => {
       state: restored,
     }).toEqual({
       configuration: {
-        accentColor: "#6b4a2e",
+        accentColor: "#7a4522",
         aspectRatio: "3:4",
-        background: { color: "#f9f5ea", kind: "solid" },
+        background: { kind: "preset", preset: "reading-paper" },
         bodyHeadingAlignment: "left",
         cardFrame: "none",
         coverLayout: "top-left",
@@ -824,9 +827,9 @@ describe("Style System Interface", () => {
       state: selected,
     }).toEqual({
       configuration: {
-        accentColor: "#6b4a2e",
+        accentColor: "#7a4522",
         aspectRatio: "3:4",
-        background: { color: "#f9f5ea", kind: "solid" },
+        background: { kind: "preset", preset: "reading-paper" },
         bodyHeadingAlignment: "left",
         cardFrame: "none",
         coverLayout: "top-left",
@@ -884,7 +887,7 @@ describe("Style System Interface", () => {
     });
   });
 
-  it("恢复当前主题配置", () => {
+  it("恢复当前主题配置时记录撤销点，可撤销恢复", () => {
     const state = styleSystem.hydrate({
       adjustments: { density: "compact" },
       currentThemeId: "reading-mode",
@@ -899,9 +902,9 @@ describe("Style System Interface", () => {
       state: reset,
     }).toEqual({
       configuration: {
-        accentColor: "#6b4a2e",
+        accentColor: "#7a4522",
         aspectRatio: "3:4",
-        background: { color: "#f9f5ea", kind: "solid" },
+        background: { kind: "preset", preset: "reading-paper" },
         bodyHeadingAlignment: "left",
         cardFrame: "none",
         coverLayout: "top-left",
@@ -914,7 +917,33 @@ describe("Style System Interface", () => {
         currentThemeId: "reading-mode",
         customThemes: [],
         overrides: {},
+        previousSelection: {
+          currentThemeId: "reading-mode",
+          overrides: { density: "compact" },
+        },
       },
+    });
+
+    const undone = styleSystem.transition(reset, {
+      type: "undo-theme-selection",
+    });
+    expect(undone).toEqual({
+      currentThemeId: "reading-mode",
+      customThemes: [],
+      overrides: { density: "compact" },
+    });
+  });
+
+  it("无修改时恢复当前主题配置不记录撤销点", () => {
+    const state = styleSystem.hydrate({ currentThemeId: "reading-mode" });
+    const reset = styleSystem.transition(state, {
+      type: "reset-configuration",
+    });
+
+    expect(reset).toEqual({
+      currentThemeId: "reading-mode",
+      customThemes: [],
+      overrides: {},
     });
   });
 
@@ -1099,7 +1128,7 @@ describe("Style System Interface", () => {
             }
             expect(value).not.toMatch(unsafeCssValuePattern);
             if (value.includes("url(")) {
-              expect(value).toContain("data:image/");
+              expect(value).toMatch(localImageUrlPattern);
             }
           }
         }
@@ -1275,11 +1304,11 @@ describe("Style System Interface", () => {
 const themeAccentColors = [
   ["clean-light", "#1b2540"],
   ["trianglify-minimalist", "#f4f6fb"],
-  ["clean-dark", "#8fe3c8"],
-  ["gradient-warm", "#92530c"],
-  ["gradient-cool", "#2c5aad"],
-  ["xiaohongshu-pink", "#b32259"],
-  ["reading-mode", "#6b4a2e"],
+  ["clean-dark", "#8ce8ce"],
+  ["gradient-warm", "#8f4318"],
+  ["gradient-cool", "#2a5a9c"],
+  ["xiaohongshu-pink", "#a82a5c"],
+  ["reading-mode", "#7a4522"],
   ["apple-notes", "#1d1d1f"],
 ] as const;
 
@@ -1301,7 +1330,7 @@ describe("强调色", () => {
   );
 
   it("只作用于标题、加粗、列表标记、引用边线与链接", () => {
-    const accentColor = "#7b56c9";
+    const accentColor = "#3f5fbf";
     const before = styleSystem.resolve(styleSystem.hydrate(undefined), {
       page: "body",
     }).styles;
@@ -1322,6 +1351,11 @@ describe("强调色", () => {
       "--marker-color",
       accentColor,
     ]);
+    expect(Object.entries(after.ol)).toContainEqual([
+      "--marker-color",
+      accentColor,
+    ]);
+    expect(after.ol.marginBottom).toBe(after.ul.marginBottom);
 
     // 段落、次级标题、斜体、代码与引用文字色仍由样式基础按背景派生
     expect(after.p.color).toBe(before.p.color);
@@ -1332,6 +1366,7 @@ describe("强调色", () => {
     expect(after.code.color).toBe(before.code.color);
     expect(after.blockquote.color).toBe(before.blockquote.color);
     expect(after.ul.color).toBe(before.ul.color);
+    expect(after.ol.color).toBe(before.ol.color);
   });
 
   it.each([
@@ -1376,7 +1411,7 @@ describe("强调色", () => {
     });
 
     expect(state.overrides).toEqual({ density: "compact" });
-    expect(styleSystem.read(state).configuration.accentColor).toBe("#8fe3c8");
+    expect(styleSystem.read(state).configuration.accentColor).toBe("#8ce8ce");
     expect(
       styleSystem.transition(styleSystem.hydrate(undefined), {
         patch: { accentColor: "red" } as unknown as Partial<StyleConfiguration>,
@@ -1408,7 +1443,55 @@ describe("强调色", () => {
       density: true,
     });
     expect(reset.overrides).toEqual({ density: "compact" });
-    expect(styleSystem.read(reset).configuration.accentColor).toBe("#6b4a2e");
+    expect(styleSystem.read(reset).configuration.accentColor).toBe("#7a4522");
+  });
+
+  it("旧版保存为纯色 #f9f5ea 的阅读模式自定义主题仍保留暖棕语义色而非退化成纯黑", () => {
+    const legacyCustomState = styleSystem.hydrate({
+      currentThemeId: "custom-legacyreading",
+      customThemes: [
+        {
+          configuration: {
+            accentColor: "#6b4a2e",
+            aspectRatio: "3:4",
+            background: { color: "#f9f5ea", kind: "solid" },
+            bodyHeadingAlignment: "left",
+            cardFrame: "none",
+            coverLayout: "top-left",
+            density: "normal",
+            fontId: "serif",
+            imageRadius: "none",
+            imageShadow: "none",
+          },
+          createdAt: 1,
+          id: "custom-legacyreading",
+          name: "旧阅读主题",
+        },
+      ],
+    });
+    const { styles } = styleSystem.resolve(legacyCustomState, { page: "body" });
+
+    expect(styles.container.backgroundColor).toBe("#f9f5ea");
+    expect(styles.p.color).toBe("#3a332d");
+    expect(styles.blockquote.color).toBe("#4e443b");
+    expect(styles.blockquote.backgroundColor).toBe("rgba(232, 222, 200, 0.45)");
+  });
+
+  it("自选强调色在墨夜极光上按实测极光亮部代表色压出 4.5:1 对比度", () => {
+    const borderlineOnPureBlack = "#5f7085";
+    const state = styleSystem.transition(
+      styleSystem.hydrate({ currentThemeId: "clean-dark" }),
+      {
+        patch: { accentColor: borderlineOnPureBlack },
+        type: "update-configuration",
+      }
+    );
+    const applied = String(
+      styleSystem.resolve(state, { page: "body" }).styles.h1.color
+    );
+
+    expect(applied).not.toBe(borderlineOnPureBlack);
+    expect(contrastRatio(applied, "#1a525b")).toBeGreaterThanOrEqual(4.5);
   });
 });
 

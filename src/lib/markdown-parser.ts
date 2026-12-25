@@ -1,7 +1,7 @@
 import { imageReference } from "./image-reference";
 
-const SEPARATOR_PATTERN = /^-{3,}$/;
-const H1_PATTERN = /^#\s+(.+)$/m;
+const SEPARATOR_PATTERN = /^-{3,}$/u;
+const H1_PATTERN = /^#\s+(?<title>.+)$/mu;
 
 export interface ImageSegment {
   content: string;
@@ -9,6 +9,8 @@ export interface ImageSegment {
   image: { alt: string; source: string } | null;
   isCover: boolean;
   isImagePage: boolean;
+  /** 自动拆分续页若以被拆开的有序列表开头，携带延续的起始编号（不改写源码） */
+  orderedListStart?: number;
   title: string;
 }
 
@@ -18,6 +20,43 @@ export interface ImageSegment {
  */
 export const findSeparatorLines = (lines: string[]): boolean[] =>
   lines.map((line) => SEPARATOR_PATTERN.test(line.trim()));
+
+/**
+ * 计算光标所在位置对应的源码分段序号（0 起），与 `parseMarkdownToImages` 的有效分段对齐。
+ * 光标落在末尾空分割线之后时，停在最后一个有效分段上，避免越界跳到无关卡片。
+ */
+export const computeSegmentIndex = (doc: string, cursorPos: number): number => {
+  const lines = doc.split("\n");
+  const separators = findSeparatorLines(lines);
+  let charCount = 0;
+  let totalSegments = 0;
+  let cursorSegmentIndex: number | null = null;
+  let hasContentSinceLastSep = false;
+
+  for (const [index, line] of lines.entries()) {
+    if (cursorSegmentIndex === null && charCount >= cursorPos) {
+      cursorSegmentIndex = totalSegments;
+    }
+
+    if (separators[index]) {
+      if (hasContentSinceLastSep) {
+        totalSegments += 1;
+        hasContentSinceLastSep = false;
+      }
+    } else if (line.trim()) {
+      hasContentSinceLastSep = true;
+    }
+
+    charCount += line.length + 1;
+  }
+
+  if (hasContentSinceLastSep) {
+    totalSegments += 1;
+  }
+
+  const rawIndex = cursorSegmentIndex ?? totalSegments;
+  return totalSegments > 0 ? Math.min(rawIndex, totalSegments - 1) : 0;
+};
 
 const createSegment = (segmentId: number, content = ""): ImageSegment => ({
   content,
@@ -45,8 +84,8 @@ const processSegmentTitles = (segments: ImageSegment[]): void => {
 
     if (segment.isCover) {
       const h1Match = firstText.match(H1_PATTERN);
-      if (h1Match) {
-        segment.title = h1Match[1].trim();
+      if (h1Match?.groups?.title) {
+        segment.title = h1Match.groups.title.trim();
       }
     }
   }

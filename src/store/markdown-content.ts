@@ -65,6 +65,9 @@ const defaultMarkdown = `# 欢迎使用图片生成器
 - 支持无序列表，使用 \`-\` 或 \`*\` 开头
 - 封面内容默认居中，其他图片左对齐`;
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 export const useMarkdownContentStore = create<MarkdownContentState>()(
   devtools(
     persist(
@@ -75,7 +78,23 @@ export const useMarkdownContentStore = create<MarkdownContentState>()(
         setContent: (content) => set({ content, isChange: true }),
       }),
       {
+        merge: (persisted, current) => {
+          const data = isRecord(persisted) ? persisted : {};
+          return {
+            ...current,
+            content:
+              typeof data.content === "string" ? data.content : current.content,
+            isChange:
+              typeof data.isChange === "boolean"
+                ? data.isChange
+                : current.isChange,
+          };
+        },
         name: "redbook-markdown-content",
+        partialize: (state) => ({
+          content: state.content,
+          isChange: state.isChange,
+        }),
         storage: createJSONStorage(() =>
           createDebouncedStorage(localStorage, 300)
         ),

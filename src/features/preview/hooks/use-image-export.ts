@@ -5,6 +5,54 @@ import { useCallback } from "react";
 
 /** 导出倍率：3 倍图既清晰又不至于让 Canvas 过大 */
 const exportScale = 3;
+const imageLoadTimeoutMs = 10_000;
+const cssUrlPattern =
+  /url\(\s*(?:"(?<dq>[^"]+)"|'(?<sq>[^']+)'|(?<raw>[^)"'\s]+))\s*\)/gu;
+
+const extractBackgroundUrls = (element: HTMLElement): string[] => {
+  const urls = new Set<string>();
+  const nodes: Element[] = [element, ...element.querySelectorAll("*")];
+  for (const node of nodes) {
+    const { backgroundImage } = getComputedStyle(node);
+    if (!backgroundImage || backgroundImage === "none") {
+      continue;
+    }
+    for (const match of backgroundImage.matchAll(cssUrlPattern)) {
+      const url = match.groups?.dq ?? match.groups?.sq ?? match.groups?.raw;
+      if (url) {
+        urls.add(url);
+      }
+    }
+  }
+  return [...urls];
+};
+
+const decodeImageUrl = (url: string): Promise<void> =>
+  new Promise((resolve, reject) => {
+    const img = new Image();
+    let settled = false;
+    const timeout = setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        reject(new Error("图片仍在加载，请稍后重试"));
+      }
+    }, imageLoadTimeoutMs);
+    const done = (callback: () => void) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      clearTimeout(timeout);
+      callback();
+    };
+    img.src = url;
+    img
+      .decode()
+      .then(() => done(resolve))
+      .catch((cause) =>
+        done(() => reject(new Error("背景图片加载失败，请稍后重试", { cause })))
+      );
+  });
 
 const generateCanvas = async (element: HTMLElement) => {
   await new Promise<void>((resolve, reject) => {
@@ -12,7 +60,7 @@ const generateCanvas = async (element: HTMLElement) => {
     const timeout = setTimeout(() => {
       observer.disconnect();
       reject(new Error("图片仍在加载，请稍后重试"));
-    }, 10_000);
+    }, imageLoadTimeoutMs);
     function check() {
       if (!element.querySelector('[data-image-loading="true"]')) {
         observer.disconnect();
@@ -32,6 +80,10 @@ const generateCanvas = async (element: HTMLElement) => {
   ).catch((cause) => {
     throw new Error("图片解码失败，请重新插入该图片", { cause });
   });
+  const backgroundUrls = extractBackgroundUrls(element);
+  if (backgroundUrls.length > 0) {
+    await Promise.all(backgroundUrls.map(decodeImageUrl));
+  }
   const { default: html2canvas } = await import("html2canvas-pro");
   return html2canvas(element, {
     allowTaint: true,
@@ -91,10 +143,8 @@ const formatTimestamp = () => {
 };
 
 export function useImageExport(title: string) {
-  const exportSingleImage = useCallback(
-    async (element: HTMLElement, index = 0) => {
-      const canvas = await generateCanvas(element);
-      const blob = await canvasToBlob(canvas);
+  const downloadImageBlob = useCallback(
+    (blob: Blob, index = 0) => {
       const url = URL.createObjectURL(blob);
       triggerDownload(url, `${title}-${index + 1}.png`);
       setTimeout(() => URL.revokeObjectURL(url), 60_000);
@@ -118,8 +168,8 @@ export function useImageExport(title: string) {
   );
 
   return {
+    downloadImageBlob,
     downloadZip,
-    exportSingleImage,
     generateImageBlob,
   };
 }

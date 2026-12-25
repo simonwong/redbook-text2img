@@ -1,5 +1,13 @@
 import { GraphiteLowPoly } from "./backgroundSet";
+import type { Rgb } from "./color-contrast";
 import { hexToRgb, relativeLuminance } from "./color-contrast";
+import {
+  CherryCream,
+  CoolMist,
+  NightAurora,
+  ReadingPaper,
+  WarmSun,
+} from "./preset-backgrounds";
 import { gradients } from "./tokens";
 import type {
   BackgroundPreset,
@@ -15,6 +23,8 @@ const lightToneLuminanceThreshold = 0.179;
 
 interface BackgroundDefinition {
   background: BackgroundStyle;
+  /** 实测画布正文区最严苛的代表色（浅底取 p0.5 暗部、深底取 p99.5 亮部），供强调色对比度保障与测试共用 */
+  referenceColor: string;
   tone: CanvasTone;
 }
 
@@ -25,6 +35,7 @@ export const backgroundPresetIds: readonly BackgroundPreset[] = [
   "warm-sun",
   "cool-mist",
   "cherry-cream",
+  "reading-paper",
 ];
 
 const gradientDirectionAngles: Record<GradientDirection, number> = {
@@ -46,36 +57,77 @@ export const customGradientValue = (
 
 const backgroundDefinitions: Record<BackgroundPreset, BackgroundDefinition> = {
   "cherry-cream": {
-    background: { type: "gradient", value: gradients.cherryCream },
+    background: {
+      fallbackColor: "#fdf3f6",
+      type: "image",
+      value: CherryCream,
+    },
+    referenceColor: "#f4e0ee",
     tone: "light",
   },
   "clean-light": {
     background: { type: "gradient", value: gradients.cleanLight },
+    referenceColor: "#e5e9f1",
     tone: "light",
   },
   "cool-mist": {
-    background: { type: "gradient", value: gradients.coolMist },
+    background: {
+      fallbackColor: "#ecf1f9",
+      type: "image",
+      value: CoolMist,
+    },
+    referenceColor: "#e0e9f4",
     tone: "light",
   },
   "night-aurora": {
-    background: { type: "gradient", value: gradients.darkNight },
+    background: {
+      fallbackColor: "#070b14",
+      type: "image",
+      value: NightAurora,
+    },
+    referenceColor: "#1a525b",
     tone: "dark",
+  },
+  "reading-paper": {
+    background: {
+      fallbackColor: "#f4eee0",
+      type: "image",
+      value: ReadingPaper,
+    },
+    referenceColor: "#ebe4d4",
+    tone: "light",
   },
   // 石墨低多边形是深色图案：基调 dark，语义色与强调色都按深底派生
   "trianglify-gray": {
-    background: { type: "image", value: GraphiteLowPoly },
+    background: {
+      fallbackColor: "#2c3038",
+      type: "image",
+      value: GraphiteLowPoly,
+    },
+    referenceColor: "#3e424a",
     tone: "dark",
   },
   "warm-sun": {
-    background: { type: "gradient", value: gradients.warmSun },
+    background: {
+      fallbackColor: "#faf1e2",
+      type: "image",
+      value: WarmSun,
+    },
+    referenceColor: "#f3e6d2",
     tone: "light",
   },
 };
 
+/** 预设背景正文区实测最严苛的代表色（供对比度保障与静态守卫共用） */
+export const presetReferenceColor = (preset: BackgroundPreset): string =>
+  backgroundDefinitions[preset].referenceColor;
+
+/** 按 RGB 相对亮度判定画布明暗基调（纯色与图片采样共用唯一阈值） */
+export const toneFromRgb = (rgb: Rgb): CanvasTone =>
+  relativeLuminance(rgb) > lightToneLuminanceThreshold ? "light" : "dark";
+
 const getSolidTone = (color: string): CanvasTone =>
-  relativeLuminance(hexToRgb(color)) > lightToneLuminanceThreshold
-    ? "light"
-    : "dark";
+  toneFromRgb(hexToRgb(color));
 
 const getGradientTone = (from: string, to: string): CanvasTone =>
   (relativeLuminance(hexToRgb(from)) + relativeLuminance(hexToRgb(to))) / 2 >
@@ -90,22 +142,26 @@ const getBackgroundDefinition = (
     return backgroundDefinitions[choice.preset];
   }
   if (choice.kind === "custom-gradient") {
+    const tone = getGradientTone(choice.from, choice.to);
     return {
       background: {
         type: "gradient",
         value: customGradientValue(choice.from, choice.to, choice.direction),
       },
-      tone: getGradientTone(choice.from, choice.to),
+      referenceColor: tone === "dark" ? "#111114" : "#ffffff",
+      tone,
     };
   }
   if (choice.kind === "image") {
     return {
       background: { type: "image", value: choice.dataUrl },
+      referenceColor: choice.tone === "dark" ? "#111114" : "#ffffff",
       tone: choice.tone,
     };
   }
   return {
     background: { type: "solid", value: choice.color },
+    referenceColor: choice.color,
     tone: getSolidTone(choice.color),
   };
 };
@@ -117,11 +173,7 @@ export const canvasTone = (choice: CanvasBackground): CanvasTone =>
 const sameBackgroundStyle = (
   first: BackgroundStyle,
   second: BackgroundStyle
-): boolean =>
-  first.type === second.type &&
-  first.value === second.value &&
-  first.repeat === second.repeat &&
-  first.size === second.size;
+): boolean => first.type === second.type && first.value === second.value;
 
 export const canvasBackgroundsEqual = (
   first: CanvasBackground,
@@ -147,7 +199,10 @@ export const canvasBackgroundsEqual = (
   return false;
 };
 
-const applySemanticPalette = (style: FullStyle, tone: CanvasTone): FullStyle => {
+const applySemanticPalette = (
+  style: FullStyle,
+  tone: CanvasTone
+): FullStyle => {
   if (tone === "dark") {
     return {
       ...style,

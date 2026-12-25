@@ -2,10 +2,10 @@ import type { ComponentProps } from "react";
 import type { ExtraProps } from "react-markdown";
 
 import { imageReference } from "@/lib/image-reference";
-import type { GeneratedStyles } from "@/lib/theme/generator";
+import type { RenderStyle } from "@/lib/style-system/types";
 
 interface ImageParagraphProps extends ComponentProps<"p">, ExtraProps {
-  imageLayout: GeneratedStyles["imageLayout"];
+  imageLayout: RenderStyle["imageLayout"];
 }
 
 export function ImageParagraph({

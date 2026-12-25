@@ -4,7 +4,6 @@
 import { undo } from "@codemirror/commands";
 import type { EditorView } from "@codemirror/view";
 import {
-  ArrowReloadHorizontalIcon,
   ArrowTurnBackwardIcon,
   Heading01Icon,
   Heading02Icon,
@@ -17,9 +16,7 @@ import {
   TextItalicIcon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { Fragment, useRef } from "react";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { useMarkdownContentStore } from "@/store/markdown-content";
 import { AutoSplitToggle } from "./auto-split-toggle";
@@ -33,6 +30,7 @@ import {
   toggleItalic,
   toggleList,
 } from "./markdown-commands";
+import { ResetContentPopover } from "./reset-content-popover";
 import { TemplatePicker } from "./template-picker";
 import { ToolbarButton } from "./toolbar-button";
 import { ToolbarOverflowMenu } from "./toolbar-overflow-menu";
@@ -72,7 +70,7 @@ const formatTools: FormatTool[] = [
     icon: Heading01Icon,
     label: "一级标题",
     run: (view) => insertHeading(view, 1),
-    visibleFrom: "narrow",
+    visibleFrom: "medium",
   },
   {
     group: "heading",
@@ -114,12 +112,11 @@ const formatTools: FormatTool[] = [
     icon: MinusPlusSquare01Icon,
     label: "分割线 ---",
     run: insertHorizontalRule,
-    visibleFrom: "narrow",
+    visibleFrom: "medium",
   },
 ];
 
 export const EditorToolbar = ({ editorView }: EditorToolbarProps) => {
-  const resetContent = useMarkdownContentStore((s) => s.resetContent);
   const isChange = useMarkdownContentStore((s) => s.isChange);
   const toolbarRef = useRef<HTMLDivElement>(null);
   const tier = useToolbarTier(toolbarRef);
@@ -145,11 +142,11 @@ export const EditorToolbar = ({ editorView }: EditorToolbarProps) => {
 
   return (
     <div
-      className="flex shrink-0 items-center justify-between gap-2 px-2.5 py-2.5"
+      className="flex shrink-0 items-center justify-between gap-1.5 px-2 py-2.5 md:gap-2 md:px-2.5"
       ref={toolbarRef}
     >
       {/* 格式工具药丸：按面板宽度分三档，放不下的次要按钮收进「更多格式」，不再靠横向滚动 */}
-      <div className="ds-raised ds-scrollbar-none flex h-9 min-w-0 items-center gap-0.5 overflow-x-auto rounded-full px-1">
+      <div className="ds-raised ds-scrollbar-none flex h-11 min-w-0 items-center gap-0.5 overflow-x-auto rounded-full px-1 md:h-9">
         {shownTools.map((tool, index) => (
           <Fragment key={tool.label}>
             {showSeparators &&
@@ -174,7 +171,7 @@ export const EditorToolbar = ({ editorView }: EditorToolbarProps) => {
 
       {/* 文档操作：撤销、模板与重置，和格式工具分开成右侧一组 */}
       <div className="flex shrink-0 items-center gap-1">
-        <div className="ds-raised flex h-9 items-center gap-0.5 rounded-full px-1">
+        <div className="ds-raised flex h-11 items-center gap-0.5 rounded-full px-1 md:h-9">
           <ToolbarButton
             icon={ArrowTurnBackwardIcon}
             label="撤销"
@@ -183,22 +180,10 @@ export const EditorToolbar = ({ editorView }: EditorToolbarProps) => {
           <TemplatePicker />
           {/* 最窄一档：重置收成图标，并进这一组 */}
           {isChange && tier === "narrow" ? (
-            <ToolbarButton
-              icon={ArrowReloadHorizontalIcon}
-              label="重置"
-              onClick={resetContent}
-            />
+            <ResetContentPopover iconOnly />
           ) : null}
         </div>
-        {isChange && tier !== "narrow" ? (
-          <Button onClick={resetContent} size="sm" variant="ghost">
-            <HugeiconsIcon
-              className="size-[13px]"
-              icon={ArrowReloadHorizontalIcon}
-            />
-            重置
-          </Button>
-        ) : null}
+        {isChange && tier !== "narrow" ? <ResetContentPopover /> : null}
       </div>
     </div>
   );

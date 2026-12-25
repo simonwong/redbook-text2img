@@ -1,14 +1,12 @@
 import { describe, expect, it } from "vitest";
-import {
-  type StyleConfiguration,
-  styleSystem,
-} from "../style-system/style-system";
+import type { StyleConfiguration } from "../style-system/style-system";
+import { styleSystem } from "../style-system/style-system";
 import { backgroundReferenceColor } from "./accent";
-import { contrastRatio, hexToRgb } from "./color-contrast";
+import { contrastRatio, hexToRgb, resolveCssColorRgb } from "./color-contrast";
 
 const firstFourConfigurations = {
   "clean-dark": {
-    accentColor: "#8fe3c8",
+    accentColor: "#8ce8ce",
     aspectRatio: "3:4",
     background: { kind: "preset", preset: "night-aurora" },
     bodyHeadingAlignment: "left",
@@ -32,7 +30,7 @@ const firstFourConfigurations = {
     imageShadow: "light",
   },
   "gradient-warm": {
-    accentColor: "#92530c",
+    accentColor: "#8f4318",
     aspectRatio: "3:4",
     background: { kind: "preset", preset: "warm-sun" },
     bodyHeadingAlignment: "center",
@@ -71,7 +69,7 @@ const secondFourConfigurations = {
     imageShadow: "none",
   },
   "gradient-cool": {
-    accentColor: "#2c5aad",
+    accentColor: "#2a5a9c",
     aspectRatio: "3:4",
     background: { kind: "preset", preset: "cool-mist" },
     bodyHeadingAlignment: "center",
@@ -83,9 +81,9 @@ const secondFourConfigurations = {
     imageShadow: "light",
   },
   "reading-mode": {
-    accentColor: "#6b4a2e",
+    accentColor: "#7a4522",
     aspectRatio: "3:4",
-    background: { color: "#f9f5ea", kind: "solid" },
+    background: { kind: "preset", preset: "reading-paper" },
     bodyHeadingAlignment: "left",
     cardFrame: "none",
     coverLayout: "top-left",
@@ -95,7 +93,7 @@ const secondFourConfigurations = {
     imageShadow: "none",
   },
   "xiaohongshu-pink": {
-    accentColor: "#b32259",
+    accentColor: "#a82a5c",
     aspectRatio: "3:4",
     background: { kind: "preset", preset: "cherry-cream" },
     bodyHeadingAlignment: "center",
@@ -108,8 +106,22 @@ const secondFourConfigurations = {
   },
 } satisfies Record<string, StyleConfiguration>;
 
-const ratio = (foreground: string, background: string): number =>
-  contrastRatio(hexToRgb(foreground), hexToRgb(background));
+const allConfigurations = {
+  ...firstFourConfigurations,
+  ...secondFourConfigurations,
+} satisfies Record<string, StyleConfiguration>;
+
+const ratio = (
+  foreground: string,
+  background: string,
+  backdrop?: string
+): number => {
+  const backdropRgb = backdrop ? hexToRgb(backdrop) : undefined;
+  return contrastRatio(
+    resolveCssColorRgb(foreground, backdropRgb),
+    resolveCssColorRgb(background, backdropRgb)
+  );
+};
 
 describe("内置主题 1–4", () => {
   it.each(Object.entries(firstFourConfigurations))(
@@ -125,53 +137,52 @@ describe("内置主题 1–4", () => {
     }
   );
 
-  it("任意两个主题至少有一个可见配置维度不同", () => {
-    const configurations = Object.values(firstFourConfigurations);
+  it.each([
+    "trianglify-minimalist",
+    "gradient-warm",
+    "clean-dark",
+    "gradient-cool",
+    "xiaohongshu-pink",
+    "reading-mode",
+  ])("%s 的容器化语义色满足 WCAG AA", (themeId) => {
+    const state = styleSystem.hydrate({ currentThemeId: themeId });
+    const backdrop = backgroundReferenceColor(
+      styleSystem.read(state).configuration.background
+    );
+    const { styles } = styleSystem.resolve(state, { page: "body" });
 
-    for (const [index, configuration] of configurations.entries()) {
-      for (const candidate of configurations.slice(index + 1)) {
-        const differences = Object.keys(configuration).filter((field) => {
-          const key = field as keyof StyleConfiguration;
-          return (
-            JSON.stringify(configuration[key]) !==
-            JSON.stringify(candidate[key])
-          );
-        });
-        // 标题装饰维度移除后，清新白/蜜光暖阳仅背景不同（底色风格仍由 Foundation 区分），
-        // 守卫目标降级为"任意两主题配置不可完全相同"
-        expect(differences.length).toBeGreaterThanOrEqual(1);
-      }
-    }
+    // 文字直接落在图案/渐变背景上，正文级对比由 e2e 像素采样校验；
+    // 这里断言容器化元素（高亮/引用/代码，半透明容器按背景代表色合成）与链接下划线。
+    expect(
+      ratio(
+        String(styles.mark.color),
+        String(styles.mark.backgroundColor),
+        backdrop
+      )
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      ratio(
+        String(styles.blockquote.color),
+        String(styles.blockquote.backgroundColor),
+        backdrop
+      )
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      ratio(
+        String(styles.code.color),
+        String(styles.code.backgroundColor),
+        backdrop
+      )
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      ratio(
+        String(styles.pre.color),
+        String(styles.pre.backgroundColor),
+        backdrop
+      )
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(styles.a.textDecoration).toBe("underline");
   });
-
-  it.each(["trianglify-minimalist", "gradient-warm"])(
-    "%s 的容器化语义色满足 WCAG AA",
-    (themeId) => {
-      const { styles } = styleSystem.resolve(
-        styleSystem.hydrate({ currentThemeId: themeId }),
-        { page: "body" }
-      );
-
-      // 文字直接落在图案/渐变背景上，正文级对比由 e2e 像素采样校验；
-      // 这里只断言能静态求值的容器化元素（高亮/引用/代码）与链接下划线。
-      expect(
-        ratio(String(styles.mark.color), String(styles.mark.backgroundColor))
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        ratio(
-          String(styles.blockquote.color),
-          String(styles.blockquote.backgroundColor)
-        )
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        ratio(String(styles.code.color), String(styles.code.backgroundColor))
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(
-        ratio(String(styles.pre.color), String(styles.pre.backgroundColor))
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(styles.a.textDecoration).toBe("underline");
-    }
-  );
 });
 
 describe("内置主题 5–8", () => {
@@ -187,25 +198,6 @@ describe("内置主题 5–8", () => {
       expect(snapshot.isModified).toBe(false);
     }
   );
-
-  it("任意两个主题至少有一个可见配置维度不同", () => {
-    const configurations = Object.values(secondFourConfigurations);
-
-    for (const [index, configuration] of configurations.entries()) {
-      for (const candidate of configurations.slice(index + 1)) {
-        const differences = Object.keys(configuration).filter((field) => {
-          const key = field as keyof StyleConfiguration;
-          return (
-            JSON.stringify(configuration[key]) !==
-            JSON.stringify(candidate[key])
-          );
-        });
-        // 标题装饰维度移除后，清新白/蜜光暖阳仅背景不同（底色风格仍由 Foundation 区分），
-        // 守卫目标降级为"任意两主题配置不可完全相同"
-        expect(differences.length).toBeGreaterThanOrEqual(1);
-      }
-    }
-  });
 
   it.each(Object.entries(secondFourConfigurations))(
     "%s 保留用户覆盖，未覆盖字段采用主题配置",
@@ -225,36 +217,33 @@ describe("内置主题 5–8", () => {
     }
   );
 
-  it.each(["reading-mode", "apple-notes"])(
-    "%s 的纯色或底板语义色满足 WCAG AA",
-    (themeId) => {
-      const { styles } = styleSystem.resolve(
-        styleSystem.hydrate({ currentThemeId: themeId }),
-        { page: "body" }
-      );
-      const background = String(
-        styles.innerContainer.backgroundColor ??
-          styles.container.backgroundColor
-      );
-      const textColors = [
-        styles.h1.color,
-        styles.p.color,
-        styles.strong.color,
-        styles.em.color,
-        styles.ul.color,
-        styles.a.color,
-        styles.footer.color,
-      ];
+  it.each(["apple-notes"])("%s 的纯色或底板语义色满足 WCAG AA", (themeId) => {
+    const { styles } = styleSystem.resolve(
+      styleSystem.hydrate({ currentThemeId: themeId }),
+      { page: "body" }
+    );
+    const background = String(
+      styles.innerContainer.backgroundColor ?? styles.container.backgroundColor
+    );
+    const textColors = [
+      styles.h1.color,
+      styles.p.color,
+      styles.strong.color,
+      styles.em.color,
+      styles.ul.color,
+      styles.ol.color,
+      styles.a.color,
+      styles.footer.color,
+    ];
 
-      for (const color of textColors) {
-        expect(ratio(String(color), background)).toBeGreaterThanOrEqual(4.5);
-      }
-      expect(
-        ratio(String(styles.mark.color), String(styles.mark.backgroundColor))
-      ).toBeGreaterThanOrEqual(4.5);
-      expect(styles.a.textDecoration).toBe("underline");
+    for (const color of textColors) {
+      expect(ratio(String(color), background)).toBeGreaterThanOrEqual(4.5);
     }
-  );
+    expect(
+      ratio(String(styles.mark.color), String(styles.mark.backgroundColor))
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(styles.a.textDecoration).toBe("underline");
+  });
 
   it("Apple 备忘录由主题内部细节生成装饰顶栏且无底板", () => {
     const resolved = styleSystem.resolve(
@@ -271,6 +260,29 @@ describe("内置主题 5–8", () => {
   });
 });
 
+describe("全部 8 个内置主题两两可区分", () => {
+  it("任意两个主题（全部 28 对）至少有一个可见配置维度不同", () => {
+    const configurations = Object.values(allConfigurations);
+    let pairCount = 0;
+
+    for (const [index, configuration] of configurations.entries()) {
+      for (const candidate of configurations.slice(index + 1)) {
+        pairCount += 1;
+        const differences = Object.keys(configuration).filter((field) => {
+          const key = field as keyof StyleConfiguration;
+          return (
+            JSON.stringify(configuration[key]) !==
+            JSON.stringify(candidate[key])
+          );
+        });
+        expect(differences.length).toBeGreaterThanOrEqual(1);
+      }
+    }
+
+    expect(pairCount).toBe(28);
+  });
+});
+
 // 强调色的对比度保障只覆盖强调色本身；正文、标记等仍由 Foundation 声明。
 // 这条守卫按 accent.ts 的背景代表色（纯色取自身，渐变/图片取基调代表色）
 // 统一复核 8 个主题在封面与正文两页上直接落在背景上的文字。
@@ -280,10 +292,16 @@ const onBackgroundColors = (
   ["标题", String(styles.h1.color)],
   ["正文", String(styles.p.color)],
   ["加粗", String(styles.strong.color)],
-  // 列表符号由 ::before 绘制，强调色只在自定义属性里
+  ["斜体", String(styles.em.color)],
+  ["页脚", String(styles.footer.color)],
+  // 列表符号统一由 ::before 绘制，强调色只在自定义属性里
   [
-    "列表标记",
+    "无序列表标记",
     String((styles.ul as Record<string, unknown>)["--marker-color"]),
+  ],
+  [
+    "有序列表标记",
+    String((styles.ol as Record<string, unknown>)["--marker-color"]),
   ],
   ["链接", String(styles.a.color)],
 ];

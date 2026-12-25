@@ -1,11 +1,18 @@
 import { GraphiteLowPoly } from "./backgroundSet";
 import { applyCanvasConfiguration } from "./canvas";
+import {
+  CherryCream,
+  CoolMist,
+  NightAurora,
+  ReadingPaper,
+  WarmSun,
+} from "./preset-backgrounds";
 import { gradients, spacing, typography } from "./tokens";
 import type {
   CoverStyleOverride,
   FullStyle,
   HeaderBarStyle,
-  StyleAdjustments,
+  StyleConfiguration,
   ThemeInternals,
 } from "./types";
 
@@ -89,120 +96,136 @@ const foundationStyles: Record<FoundationProfile, FullStyle> = {
   },
   clean: cleanStyle,
   cool: {
-    background: { type: "gradient", value: gradients.coolMist },
+    background: { fallbackColor: "#ecf1f9", type: "image", value: CoolMist },
     blockquote: {
-      background: "#edf2fa",
-      borderColor: "#2c5aad",
-      boxShadow: "0 1px 14px rgba(60, 90, 140, 0.08)",
-      textColor: "#465579",
+      background: "rgba(235, 243, 253, 0.56)",
+      borderColor: "#2a5a9c",
+      boxShadow: "0 2px 14px rgba(34, 72, 122, 0.08)",
+      textColor: "#394a66",
     },
     code: {
       block: {
-        background: "#e4ebf7",
-        color: "#2c4f8f",
+        background: "rgba(220, 232, 248, 0.65)",
+        color: "#214b85",
       },
       inline: {
-        background: "#e4ebf7",
-        color: "#2c4f8f",
+        background: "rgba(220, 232, 248, 0.65)",
+        color: "#214b85",
       },
     },
     emphasis: {
-      bold: { color: "#2c5aad", fontWeight: typography.fontWeight.semibold },
-      highlight: { background: "#2c5aad", color: "#ffffff" },
-      italic: { color: "#55617d" },
+      bold: { color: "#2a5a9c", fontWeight: typography.fontWeight.semibold },
+      highlight: { background: "#2a5a9c", color: "#ffffff" },
+      italic: { color: "#4f5d78" },
     },
-    heading: { color: "#2c5aad", fontWeight: typography.fontWeight.semibold },
-    link: { color: "#2c5aad", underline: true },
-    list: { color: "#34405a", markerColor: "#2c5aad" },
-    paragraph: { color: "#34405a" },
+    heading: { color: "#2a5a9c", fontWeight: typography.fontWeight.semibold },
+    link: { color: "#2a5a9c", underline: true },
+    list: { color: "#2b364a", markerColor: "#2a5a9c" },
+    paragraph: { color: "#2b364a" },
     spacing: baseSpacing,
     typography: baseTypography,
   },
   dark: {
-    background: { type: "gradient", value: gradients.darkNight },
+    background: {
+      fallbackColor: "#070b14",
+      type: "image",
+      value: NightAurora,
+    },
     blockquote: {
-      background: "#1c2230",
-      borderColor: "#8fe3c8",
-      boxShadow: "0 1px 12px rgba(74, 214, 172, 0.12)",
-      textColor: "#d3d8e3",
+      background: "rgba(15, 24, 38, 0.58)",
+      borderColor: "#8ce8ce",
+      boxShadow: "0 2px 14px rgba(54, 214, 173, 0.14)",
+      textColor: "#d6e1f0",
     },
     code: {
-      block: { background: "#232b3a", color: "#c9f2e6" },
-      inline: { background: "#232b3a", color: "#c9f2e6" },
+      block: { background: "rgba(26, 38, 56, 0.68)", color: "#c8f4e6" },
+      inline: { background: "rgba(26, 38, 56, 0.68)", color: "#c8f4e6" },
     },
     emphasis: {
-      bold: { color: "#8fe3c8", fontWeight: typography.fontWeight.semibold },
-      highlight: { background: "#8fe3c8", color: "#0f1420" },
-      italic: { color: "#bcc4d3" },
+      bold: { color: "#8ce8ce", fontWeight: typography.fontWeight.semibold },
+      highlight: { background: "#8ce8ce", color: "#0b1220" },
+      italic: { color: "#c8d3e2" },
     },
     heading: {
-      color: "#8fe3c8",
+      color: "#8ce8ce",
       fontWeight: typography.fontWeight.semibold,
     },
-    link: { color: "#8fe3c8", underline: true },
-    list: { color: "#d3d8e3", markerColor: "#8fe3c8" },
-    paragraph: { color: "#d3d8e3" },
+    link: { color: "#8ce8ce", underline: true },
+    list: { color: "#dde4ef", markerColor: "#8ce8ce" },
+    paragraph: { color: "#dde4ef" },
     spacing: baseSpacing,
     typography: baseTypography,
   },
   pink: {
-    background: { type: "gradient", value: gradients.cherryCream },
+    background: {
+      fallbackColor: "#fdf3f6",
+      type: "image",
+      value: CherryCream,
+    },
     blockquote: {
-      background: "#fff0f3",
-      borderColor: "#b32259",
-      boxShadow: "0 1px 14px rgba(214, 78, 122, 0.1)",
-      textColor: "#5e414c",
+      background: "rgba(255, 244, 247, 0.58)",
+      borderColor: "#a82a5c",
+      boxShadow: "0 2px 14px rgba(168, 42, 92, 0.08)",
+      textColor: "#543843",
     },
     code: {
       block: {
-        background: "#ffe5eb",
-        color: "#9a2050",
+        background: "rgba(248, 224, 232, 0.64)",
+        color: "#8c224c",
       },
       inline: {
-        background: "#ffe5eb",
-        color: "#9a2050",
+        background: "rgba(248, 224, 232, 0.64)",
+        color: "#8c224c",
       },
     },
     emphasis: {
-      bold: { color: "#b32259", fontWeight: typography.fontWeight.bold },
-      highlight: { background: "#b32259", color: "#ffffff" },
-      italic: { color: "#715561" },
+      bold: { color: "#a82a5c", fontWeight: typography.fontWeight.bold },
+      highlight: { background: "#a82a5c", color: "#fff9fb" },
+      italic: { color: "#694d58" },
     },
     heading: {
-      color: "#b32259",
+      color: "#a82a5c",
       fontWeight: typography.fontWeight.bold,
     },
-    link: { color: "#b32259", underline: true },
-    list: { color: "#4b333c", markerColor: "#b32259" },
-    paragraph: { color: "#4b333c" },
+    link: { color: "#a82a5c", underline: true },
+    list: { color: "#3f2b33", markerColor: "#a82a5c" },
+    paragraph: { color: "#3f2b33" },
     spacing: baseSpacing,
     typography: baseTypography,
   },
   reading: {
-    background: { type: "solid", value: readingBackgroundColor },
+    background: {
+      fallbackColor: "#f4eee0",
+      type: "image",
+      value: ReadingPaper,
+    },
     blockquote: {
-      background: "#f1ebdd",
-      borderColor: "#6b4a2e",
-      textColor: "#6b625b",
+      background: "rgba(232, 222, 200, 0.45)",
+      borderColor: "#7a4522",
+      textColor: "#4e443b",
     },
     code: {
-      block: { background: "#eee7d7", color: "#5a4636" },
-      inline: { background: "#eee7d7", color: "#5a4636" },
+      block: { background: "rgba(226, 215, 192, 0.54)", color: "#5c391f" },
+      inline: { background: "rgba(226, 215, 192, 0.54)", color: "#5c391f" },
     },
     emphasis: {
-      bold: { color: "#6b4a2e", fontWeight: typography.fontWeight.semibold },
-      highlight: { background: "#f6d67a", color: "#3d3733" },
-      italic: { color: "#71675e" },
+      bold: { color: "#7a4522", fontWeight: typography.fontWeight.semibold },
+      highlight: { background: "#f2d272", color: "#362e28" },
+      italic: { color: "#5e5349" },
     },
-    heading: { color: "#6b4a2e", fontWeight: typography.fontWeight.medium },
-    link: { color: "#6b4a2e", underline: true },
-    list: { color: "#4a433d", markerColor: "#6b4a2e" },
-    paragraph: { color: "#4a433d" },
+    heading: { color: "#7a4522", fontWeight: typography.fontWeight.medium },
+    link: { color: "#7a4522", underline: true },
+    list: { color: "#3a332d", markerColor: "#7a4522" },
+    paragraph: { color: "#3a332d" },
     spacing: baseSpacing,
     typography: baseTypography,
   },
   triangle: {
-    background: { type: "image", value: GraphiteLowPoly },
+    background: {
+      fallbackColor: "#2c3038",
+      type: "image",
+      value: GraphiteLowPoly,
+    },
     blockquote: {
       background: "#2f333c",
       borderColor: "#f4f6fb",
@@ -228,41 +251,44 @@ const foundationStyles: Record<FoundationProfile, FullStyle> = {
     typography: baseTypography,
   },
   warm: {
-    background: { type: "gradient", value: gradients.warmSun },
+    background: { fallbackColor: "#faf1e2", type: "image", value: WarmSun },
     blockquote: {
-      background: "#fff0dc",
-      borderColor: "#92530c",
-      boxShadow: "0 1px 14px rgba(202, 110, 50, 0.1)",
-      textColor: "#5e4a38",
+      background: "rgba(255, 246, 232, 0.56)",
+      borderColor: "#8f4318",
+      boxShadow: "0 2px 14px rgba(176, 98, 42, 0.09)",
+      textColor: "#523d2c",
     },
     code: {
-      block: { background: "#ffe7ca", color: "#7a4410" },
-      inline: { background: "#ffe7ca", color: "#7a4410" },
+      block: { background: "rgba(245, 224, 194, 0.62)", color: "#733814" },
+      inline: { background: "rgba(245, 224, 194, 0.62)", color: "#733814" },
     },
     emphasis: {
-      bold: { color: "#92530c", fontWeight: typography.fontWeight.bold },
-      highlight: { background: "#92530c", color: "#ffffff" },
-      italic: { color: "#6e5843" },
+      bold: { color: "#8f4318", fontWeight: typography.fontWeight.bold },
+      highlight: { background: "#8f4318", color: "#fffaf2" },
+      italic: { color: "#66503d" },
     },
     heading: {
-      color: "#92530c",
+      color: "#8f4318",
       fontWeight: typography.fontWeight.bold,
     },
-    link: { color: "#92530c", underline: true },
-    list: { color: "#4d3b2b", markerColor: "#92530c" },
-    paragraph: { color: "#4d3b2b" },
+    link: { color: "#8f4318", underline: true },
+    list: { color: "#3d2e22", markerColor: "#8f4318" },
+    paragraph: { color: "#3d2e22" },
     spacing: baseSpacing,
     typography: baseTypography,
   },
 };
 
-const resolveProfile = (configuration: StyleAdjustments): FoundationProfile => {
+const resolveProfile = (
+  configuration: StyleConfiguration
+): FoundationProfile => {
   if (configuration.background.kind === "preset") {
     return {
       "cherry-cream": "pink",
       "clean-light": "clean",
       "cool-mist": "cool",
       "night-aurora": "dark",
+      "reading-paper": "reading",
       "trianglify-gray": "triangle",
       "warm-sun": "warm",
     }[configuration.background.preset] as FoundationProfile;
@@ -280,14 +306,20 @@ const resolveProfile = (configuration: StyleAdjustments): FoundationProfile => {
 };
 
 export const resolveStyleFoundation = (
-  configuration: StyleAdjustments,
+  configuration: StyleConfiguration,
   internals?: ThemeInternals
 ): StyleFoundation => {
   const profile = resolveProfile(configuration);
-  const styled = applyCanvasConfiguration(
-    foundationStyles[profile],
-    configuration.background
-  );
+  const base = foundationStyles[profile];
+  // 兼容旧版保存的阅读模式纯色背景（#f9f5ea）：保留暖棕阅读语义色，避免因背景类型变为 image 而被通用黑白语义色覆盖
+  const matched =
+    profile === "reading" && configuration.background.kind === "solid"
+      ? {
+          ...base,
+          background: { type: "solid", value: readingBackgroundColor } as const,
+        }
+      : base;
+  const styled = applyCanvasConfiguration(matched, configuration.background);
 
   return {
     coverStyle: {

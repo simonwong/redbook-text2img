@@ -1,4 +1,4 @@
-import { ImageImportError } from "../image-proxy/errors";
+import { ImageImportError } from "./errors";
 
 export function imageType(bytes: Uint8Array, declared: string): string {
   if (

@@ -1,4 +1,3 @@
-import { readingBackgroundColor } from "./foundation";
 import type { PresetTheme } from "./types";
 
 export const presetThemes: readonly PresetTheme[] = [
@@ -38,7 +37,7 @@ export const presetThemes: readonly PresetTheme[] = [
   },
   {
     configuration: {
-      accentColor: "#8fe3c8",
+      accentColor: "#8ce8ce",
       aspectRatio: "3:4",
       background: { kind: "preset", preset: "night-aurora" },
       bodyHeadingAlignment: "left",
@@ -49,13 +48,13 @@ export const presetThemes: readonly PresetTheme[] = [
       imageRadius: "large",
       imageShadow: "light",
     },
-    description: "墨蓝黑配青绿极光，沉静而有呼吸感",
+    description: "墨蓝黑配丝绸极光天幕，沉静而有呼吸感",
     id: "clean-dark",
     name: "墨夜极光",
   },
   {
     configuration: {
-      accentColor: "#92530c",
+      accentColor: "#8f4318",
       aspectRatio: "3:4",
       background: { kind: "preset", preset: "warm-sun" },
       bodyHeadingAlignment: "center",
@@ -66,13 +65,13 @@ export const presetThemes: readonly PresetTheme[] = [
       imageRadius: "large",
       imageShadow: "light",
     },
-    description: "奶油蜜桃光晕，温柔包裹的午后阳光",
+    description: "午后斜射窗影配焦糖赤陶，温润克制的暖光杂志感",
     id: "gradient-warm",
     name: "蜜光暖阳",
   },
   {
     configuration: {
-      accentColor: "#2c5aad",
+      accentColor: "#2a5a9c",
       aspectRatio: "3:4",
       background: { kind: "preset", preset: "cool-mist" },
       bodyHeadingAlignment: "center",
@@ -83,13 +82,13 @@ export const presetThemes: readonly PresetTheme[] = [
       imageRadius: "small",
       imageShadow: "light",
     },
-    description: "近白雾底托住居中衬线标题，清晨薄雾的清雅微光",
+    description: "长虹磨砂玻璃折射晨雾微光，清冷优雅的衬线排版",
     id: "gradient-cool",
     name: "晨雾微光",
   },
   {
     configuration: {
-      accentColor: "#b32259",
+      accentColor: "#a82a5c",
       aspectRatio: "3:4",
       background: { kind: "preset", preset: "cherry-cream" },
       bodyHeadingAlignment: "center",
@@ -100,15 +99,15 @@ export const presetThemes: readonly PresetTheme[] = [
       imageRadius: "large",
       imageShadow: "strong",
     },
-    description: "蜜桃粉与奶油白交融，奶霜质感的温柔粉调",
+    description: "欧根纱丝绸褶皱配干枯玫瑰酒红，轻盈克制的粉调",
     id: "xiaohongshu-pink",
     name: "樱花奶霜",
   },
   {
     configuration: {
-      accentColor: "#6b4a2e",
+      accentColor: "#7a4522",
       aspectRatio: "3:4",
-      background: { color: readingBackgroundColor, kind: "solid" },
+      background: { kind: "preset", preset: "reading-paper" },
       bodyHeadingAlignment: "left",
       cardFrame: "none",
       coverLayout: "top-left",
@@ -117,7 +116,7 @@ export const presetThemes: readonly PresetTheme[] = [
       imageRadius: "none",
       imageShadow: "none",
     },
-    description: "护眼米色，舒适阅读",
+    description: "和纸棉麻纤维与精装书脊光影，沉静舒适的长文阅读",
     id: "reading-mode",
     name: "阅读模式",
   },

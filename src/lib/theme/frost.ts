@@ -8,7 +8,9 @@
  */
 
 import type { Properties as CSSProperties } from "csstype";
-import type { BackgroundFrost, CanvasBackground } from "./types";
+import type { BackgroundFrost, CanvasBackground, FrostLayers } from "./types";
+
+export type { FrostLayers } from "./types";
 
 interface FrostLevel {
   /** 模糊半径（px） */
@@ -41,15 +43,6 @@ const fill: CSSProperties = {
   right: 0,
   top: 0,
 };
-
-export interface FrostLayers {
-  /** 模糊的图片层，铺在内容下方 */
-  readonly blurLayer: CSSProperties;
-  /** 承载卡片内容的定位层，保证内容盖在两层之上 */
-  readonly contentLayer: CSSProperties;
-  /** 半透明纯色蒙层，压住对比度让文字可读 */
-  readonly veil: CSSProperties;
-}
 
 /**
  * 解析磨砂两层；无磨砂（含非图片背景）返回 undefined，

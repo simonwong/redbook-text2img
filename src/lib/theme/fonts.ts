@@ -26,7 +26,8 @@ export const fontPresets: FontPreset[] = [
     description: "传统阅读风格",
     id: "serif",
     name: "衬线",
-    value: 'Georgia, "Noto Serif SC", "Source Han Serif SC", "SimSun", serif',
+    value:
+      'Georgia, "Noto Serif SC", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", serif',
   },
   {
     description: "书写手札风格",

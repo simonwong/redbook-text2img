@@ -1,13 +1,14 @@
 /** biome-ignore-all lint/performance/noAwaitInLoops: Redirects and stream reads must remain sequential and bounded. */
 import { lookup } from "node:dns/promises";
-import { request as httpRequest, type IncomingMessage } from "node:http";
+import type { IncomingMessage } from "node:http";
+import { request as httpRequest } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { isIP } from "node:net";
+import { ImageImportError, maxImageBytes } from "../image-assets/errors";
 import { imageType } from "../image-assets/image-type";
-import { ImageImportError, maxImageBytes } from "./errors";
 import { validateImageTarget } from "./policy";
 
-const ipBrackets = /^\[|\]$/g;
+const ipBrackets = /^\[|\]$/gu;
 
 function aborted<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise((resolve, reject) => {

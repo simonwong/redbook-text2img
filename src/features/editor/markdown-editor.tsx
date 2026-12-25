@@ -1,17 +1,18 @@
 /** biome-ignore-all lint/performance/noJsxPropsBind: React Compiler caches event handlers. */
 "use client";
 
+import { isolateHistory } from "@codemirror/commands";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
 import type { ViewUpdate } from "@codemirror/view";
 import { EditorView } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { githubDarkInit, githubLightInit } from "@uiw/codemirror-theme-github";
-import CodeMirror from "@uiw/react-codemirror";
+import CodeMirror, { EditorState, ExternalChange } from "@uiw/react-codemirror";
 import { useTheme } from "next-themes";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useMarkdownContentStore } from "@/store/markdown-content";
-import { contentImageEvents } from "./image-input";
+import { contentImageEvents } from "./content-image-events";
 import { ImageNoticeBanner } from "./image-notice-banner";
 import { showImageNotice } from "./image-notices";
 
@@ -64,7 +65,7 @@ const darkTheme = githubDarkInit({
 
 interface MarkdownEditorProps {
   onEditorViewReady?: (view: EditorView) => void;
-  onUpdate?: (update: ViewUpdate) => void;
+  onUpdate?: (update: ViewUpdate, isExternal: boolean) => void;
   placeholder?: string;
 }
 
@@ -82,10 +83,19 @@ export function MarkdownEditor({
       markdown({ base: markdownLanguage, codeLanguages: languages }),
       EditorView.lineWrapping,
       editorLayoutTheme,
-      contentImageEvents(showImageNotice),
-      EditorView.updateListener.of((update) =>
-        updateCallback.current?.(update)
+      // 外部全量替换（重置 / 选模板）独立成一条撤销记录，避免并入相邻输入
+      EditorState.transactionExtender.of((tr) =>
+        tr.annotation(ExternalChange)
+          ? { annotations: isolateHistory.of("full") }
+          : null
       ),
+      contentImageEvents(showImageNotice),
+      EditorView.updateListener.of((update) => {
+        const isExternal = update.transactions.some((tr) =>
+          Boolean(tr.annotation(ExternalChange))
+        );
+        updateCallback.current?.(update, isExternal);
+      }),
     ],
     []
   );

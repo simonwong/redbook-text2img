@@ -1,28 +1,10 @@
-import type { GeneratedStyles } from "../theme/generator";
 import type {
   BackgroundFrost,
-  CanvasBackground,
-  CardAspectRatio,
-  CardFrame,
-  CoverLayout,
-  Density,
-  HeadingAlignment,
-  StyleAdjustments,
+  GeneratedStyles,
+  StyleConfiguration,
 } from "../theme/types";
 
-export interface StyleConfiguration {
-  /** 强调色（6 位十六进制）：正文标题、加粗、列表标记、引用边线与链接共用 */
-  readonly accentColor: string;
-  readonly aspectRatio: CardAspectRatio;
-  readonly background: CanvasBackground;
-  readonly bodyHeadingAlignment: HeadingAlignment;
-  readonly cardFrame: CardFrame;
-  readonly coverLayout: CoverLayout;
-  readonly density: Density;
-  readonly fontId: StyleAdjustments["fontId"];
-  readonly imageRadius: StyleAdjustments["imageRadius"];
-  readonly imageShadow: StyleAdjustments["imageShadow"];
-}
+export type { BackgroundFrost, StyleConfiguration } from "../theme/types";
 
 export interface StyleConfigurationOptions {
   readonly aspectRatio: readonly StyleConfiguration["aspectRatio"][];

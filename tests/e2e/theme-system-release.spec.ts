@@ -280,7 +280,7 @@ const maxMarginRowJump = (
     return { height: bitmap.height, maxJump };
   }, png.toString("base64"));
 
-test("渐变主题 9:16 导出的椭圆光晕没有水平接缝", async ({ page }) => {
+test("预设背景主题 9:16 导出没有水平接缝", async ({ page }) => {
   await resetState(page, releaseContent);
   await page.setViewportSize({ height: 1000, width: 1440 });
   await page.goto("/");

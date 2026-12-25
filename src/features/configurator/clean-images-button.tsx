@@ -1,7 +1,9 @@
 "use client";
 
-import { type ReactNode, useCallback, useState } from "react";
+import type { ReactNode } from "react";
+import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { cleanUnusedImages } from "@/lib/image-assets/clean-unused";
 import { imageAssets } from "@/lib/image-assets/image-assets";
 import { unusedImageIds } from "@/lib/image-assets/markdown-images";
 import { useMarkdownContentStore } from "@/store/markdown-content";
@@ -35,21 +37,17 @@ export function CleanImagesButton({
   }, [onMessage]);
   const clean = useCallback(async () => {
     setBusy(true);
-    let deleted = 0;
     try {
-      for (const id of candidates ?? []) {
-        if (
-          unusedImageIds([id], useMarkdownContentStore.getState().content)
-            .length
-        ) {
-          // biome-ignore lint/performance/noAwaitInLoops: Recheck current content before each deletion and report partial completion.
-          await imageAssets.delete(id);
-          deleted += 1;
-        }
-      }
-      onMessage(`已清理 ${deleted} 张图片`);
-    } catch {
-      onMessage(`已清理 ${deleted} 张图片，其余删除失败，请重试`);
+      const result = await cleanUnusedImages({
+        assets: imageAssets,
+        candidates: candidates ?? [],
+        getMarkdown: () => useMarkdownContentStore.getState().content,
+      });
+      onMessage(
+        result.failed > 0
+          ? `已清理 ${result.deleted} 张图片，其余删除失败，请重试`
+          : `已清理 ${result.deleted} 张图片`
+      );
     } finally {
       setCandidates(null);
       setBusy(false);
@@ -69,7 +67,7 @@ export function CleanImagesButton({
       </Button>
     ) : null,
     candidates === null ? null : (
-      <div className="space-y-2 text-ink-2 text-xs">
+      <div className="text-ink-2 space-y-2 text-xs">
         <p role="status">
           发现 {candidates.length}{" "}
           张未使用图片。多标签页只以当前内容为准，清理后无法恢复。

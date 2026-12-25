@@ -7,6 +7,9 @@ interface PaginationState {
   setAutoSplit: (autoSplit: boolean) => void;
 }
 
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
 /** 分页偏好，独立于主题和样式配置，切换或重置主题时保持不变 */
 export const usePaginationStore = create<PaginationState>()(
   devtools(
@@ -15,7 +18,22 @@ export const usePaginationStore = create<PaginationState>()(
         autoSplit: true,
         setAutoSplit: (autoSplit: boolean) => set({ autoSplit }),
       }),
-      { name: "redbook-pagination" }
+      {
+        merge: (persisted, current) => {
+          const data = isRecord(persisted) ? persisted : {};
+          return {
+            ...current,
+            autoSplit:
+              typeof data.autoSplit === "boolean"
+                ? data.autoSplit
+                : current.autoSplit,
+          };
+        },
+        name: "redbook-pagination",
+        partialize: (state) => ({
+          autoSplit: state.autoSplit,
+        }),
+      }
     ),
     { enabled: process.env.NODE_ENV === "development" }
   )

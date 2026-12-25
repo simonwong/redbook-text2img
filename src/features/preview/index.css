@@ -1,14 +1,95 @@
 /* .img-measure 是自动拆分量高度用的隐藏副本，列表样式必须与预览一致 */
 .img-preview ul,
-.img-measure ul {
+.img-measure ul,
+.img-preview ol,
+.img-measure ol {
   padding: 0;
   list-style: none;
 }
-.img-preview ul li::before,
-.img-measure ul li::before {
-  margin-right: 0.5em;
-  font-size: 1.2em;
+
+.img-preview ol,
+.img-measure ol {
+  counter-reset: rb-ol 0;
+}
+
+.img-preview ul > li,
+.img-measure ul > li {
+  position: relative;
+  padding-left: 1.15em;
+}
+
+.img-preview ul > li::before,
+.img-measure ul > li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 1em;
   font-weight: bold;
+  line-height: inherit;
   color: var(--marker-color, inherit);
   content: "•";
+}
+
+.img-preview ol > li,
+.img-measure ol > li {
+  position: relative;
+  padding-left: var(--ol-indent, 1.8em);
+  counter-increment: rb-ol;
+}
+
+.img-preview ol > li::before,
+.img-measure ol > li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-weight: 600;
+  color: var(--marker-color, inherit);
+  content: counter(rb-ol) ".";
+}
+
+/* 引用块内正文与列表继承引用块自身的次要色（不覆盖内联加粗/链接/代码及列表标记色） */
+.img-preview blockquote p,
+.img-measure blockquote p,
+.img-preview blockquote ul,
+.img-measure blockquote ul,
+.img-preview blockquote ol,
+.img-measure blockquote ol {
+  color: inherit !important;
+}
+
+/* 宽松列表（项间有空行）会在 li 内生成 <p>；去掉首尾 <p> 的外边距，
+   同时覆盖 <p style={styles.p}> 的内联 marginBottom，避免标记下方多出空隙 */
+.img-preview li > p:first-child,
+.img-measure li > p:first-child {
+  margin-top: 0 !important;
+}
+
+.img-preview li > p:last-child,
+.img-measure li > p:last-child {
+  margin-bottom: 0 !important;
+}
+
+.img-preview li > ul,
+.img-measure li > ul,
+.img-preview li > ol,
+.img-measure li > ol {
+  margin-top: 0.35em;
+}
+
+.img-preview li > ul:last-child,
+.img-measure li > ul:last-child,
+.img-preview li > ol:last-child,
+.img-measure li > ol:last-child {
+  margin-bottom: 0 !important;
+}
+
+/* 引用块内首尾块级子元素去掉多余外边距（覆盖段落、列表、代码块等） */
+.img-preview blockquote > :first-child,
+.img-measure blockquote > :first-child {
+  margin-top: 0 !important;
+}
+
+.img-preview blockquote > :last-child,
+.img-measure blockquote > :last-child {
+  margin-bottom: 0 !important;
 }

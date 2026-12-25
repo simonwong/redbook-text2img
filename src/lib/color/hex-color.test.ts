@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   commitHexColor,
   hexColorInputValue,
-  isHexColorInput,
   normalizeHexColor,
 } from "./hex-color";
 
@@ -28,12 +27,6 @@ describe("十六进制颜色输入", () => {
     ]) {
       expect(normalizeHexColor(input)).toBeUndefined();
     }
-  });
-
-  it("isHexColorInput 与 normalizeHexColor 判定一致", () => {
-    expect(isHexColorInput("F3E8FF")).toBe(true);
-    expect(isHexColorInput("#f3e8ff")).toBe(true);
-    expect(isHexColorInput("#f3e8f")).toBe(false);
   });
 
   it("提交合法值时写入规范化结果", () => {

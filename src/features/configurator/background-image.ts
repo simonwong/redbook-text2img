@@ -1,8 +1,9 @@
-import { relativeLuminance } from "@/lib/theme/color-contrast";
+import type { CanvasTone } from "@/lib/style-system/style-system";
+import { canvasToneFromRgb } from "@/lib/style-system/style-system";
 
 export interface ProcessedBackgroundImage {
   dataUrl: string;
-  tone: "dark" | "light";
+  tone: CanvasTone;
 }
 
 const maxImageSide = 1600;
@@ -12,7 +13,6 @@ const fallbackJpegQuality = 0.72;
 // 背景图持久化在 localStorage（单键约 5MB 配额），压缩后仍超限则拒绝
 const maxDataUrlLength = 3_000_000;
 const toneSampleSize = 8;
-const lightToneLuminanceThreshold = 0.179;
 
 const loadImage = (file: File): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
@@ -45,12 +45,38 @@ const renderToJpegDataUrl = (
   if (!context) {
     throw new Error("无法处理图片");
   }
+  // JPEG 无透明通道，显式白底合成确保与 sampleTone 一致，避免半透明白图被压黑
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   return canvas.toDataURL("image/jpeg", quality);
 };
 
+/** 从 RGBA 采样像素计算平均颜色对应的画布明暗基调（透明像素按白底合成） */
+export const sampleToneFromPixels = (data: ArrayLike<number>): CanvasTone => {
+  const pixelCount = Math.floor(data.length / 4);
+  if (pixelCount === 0) {
+    return "light";
+  }
+  let red = 0;
+  let green = 0;
+  let blue = 0;
+  for (let index = 0; index < pixelCount * 4; index += 4) {
+    const alpha = data[index + 3] / 255;
+    const inv = 1 - alpha;
+    red += data[index] * alpha + 255 * inv;
+    green += data[index + 1] * alpha + 255 * inv;
+    blue += data[index + 2] * alpha + 255 * inv;
+  }
+  return canvasToneFromRgb([
+    red / pixelCount,
+    green / pixelCount,
+    blue / pixelCount,
+  ]);
+};
+
 /** 缩样平均亮度判断明暗基调，供画布选取可读语义色 */
-const sampleTone = (image: HTMLImageElement): "dark" | "light" => {
+const sampleTone = (image: HTMLImageElement): CanvasTone => {
   const canvas = document.createElement("canvas");
   canvas.width = toneSampleSize;
   canvas.height = toneSampleSize;
@@ -58,23 +84,11 @@ const sampleTone = (image: HTMLImageElement): "dark" | "light" => {
   if (!context) {
     return "light";
   }
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, toneSampleSize, toneSampleSize);
   context.drawImage(image, 0, 0, toneSampleSize, toneSampleSize);
   const { data } = context.getImageData(0, 0, toneSampleSize, toneSampleSize);
-  const pixelCount = data.length / 4;
-  let red = 0;
-  let green = 0;
-  let blue = 0;
-  for (let index = 0; index < data.length; index += 4) {
-    red += data[index];
-    green += data[index + 1];
-    blue += data[index + 2];
-  }
-  const luminance = relativeLuminance([
-    red / pixelCount,
-    green / pixelCount,
-    blue / pixelCount,
-  ]);
-  return luminance > lightToneLuminanceThreshold ? "light" : "dark";
+  return sampleToneFromPixels(data);
 };
 
 /** 上传图片压缩为本地 JPEG data URL 并采样明暗基调 */

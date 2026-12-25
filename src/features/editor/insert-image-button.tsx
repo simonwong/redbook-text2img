@@ -14,8 +14,9 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { imageInputError } from "@/lib/image-assets/errors";
 import { imageAssets } from "@/lib/image-assets/image-assets";
-import { imageInputError, importContentImages } from "./image-input";
+import { importContentImages } from "./image-input";
 import { showImageNotice } from "./image-notices";
 import { toolbarButtonSkin } from "./toolbar-skin";
 
@@ -28,20 +29,22 @@ export function InsertImageButton({
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
-  const sessionOnly = useSyncExternalStore(
+  const lastShownFallbackRef = useRef(imageAssets.sessionFallbackCount());
+  const sessionFallbackCount = useSyncExternalStore(
     imageAssets.subscribe,
-    imageAssets.isSessionOnly,
-    () => false
+    imageAssets.sessionFallbackCount,
+    () => 0
   );
 
   useEffect(() => {
-    if (sessionOnly) {
+    if (sessionFallbackCount > lastShownFallbackRef.current) {
+      lastShownFallbackRef.current = sessionFallbackCount;
       showImageNotice(
         "图片仅在本次会话保留，关闭页面后将丢失。浏览器本地图片存储不可用。",
         "status"
       );
     }
-  }, [sessionOnly]);
+  }, [sessionFallbackCount]);
 
   async function insert(source: Blob[] | string) {
     if (!editorView || busy) {

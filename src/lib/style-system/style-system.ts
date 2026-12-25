@@ -1,5 +1,11 @@
 import { applyAdjustments, resolveThemeDefaults } from "../theme/adjustments";
-import { backgroundPresetIds, canvasBackgroundsEqual } from "../theme/canvas";
+import type { CanvasTone } from "../theme/canvas";
+import {
+  backgroundPresetIds,
+  canvasBackgroundsEqual,
+  customGradientValue,
+  toneFromRgb,
+} from "../theme/canvas";
 import { fontPresets } from "../theme/fonts";
 import { resolveStyleFoundation } from "../theme/foundation";
 import { generateStyles } from "../theme/generator";
@@ -25,7 +31,9 @@ import type {
   ThemeCatalogItem,
 } from "./types";
 
+export type { CanvasTone } from "../theme/canvas";
 export type {
+  BackgroundFrost,
   CustomTheme,
   RenderContext,
   RenderHeader,
@@ -44,6 +52,17 @@ export type {
   ThemeSource,
 } from "./types";
 
+/** 格式化双色线性渐变 CSS 值（供背景选择器与预览共用唯一实现） */
+export const formatGradientBackground = (
+  from: string,
+  to: string,
+  direction: GradientDirection
+): string => customGradientValue(from, to, direction);
+
+/** 按 RGB 平均色判定背景明暗基调（供图片背景采样与纯色背景共用唯一阈值） */
+export const canvasToneFromRgb = (rgb: [number, number, number]): CanvasTone =>
+  toneFromRgb(rgb);
+
 const builtInCatalog: readonly ThemeCatalogItem[] = presetThemes.map(
   ({ description, id, name }) => ({
     description,
@@ -56,9 +75,9 @@ const builtInCatalog: readonly ThemeCatalogItem[] = presetThemes.map(
 export const maxCustomThemes = 8;
 /** 自定义主题名称去空白后的最大长度 */
 export const maxCustomThemeNameLength = 12;
-const customThemeIdPattern = /^custom-[a-z\d]+$/;
-const hexColorPattern = /^#[\da-f]{6}$/i;
-const imageDataUrlPattern = /^data:image\//;
+const customThemeIdPattern = /^custom-[a-z\d]+$/u;
+const hexColorPattern = /^#[\da-f]{6}$/iu;
+const imageDataUrlPattern = /^data:image\//u;
 // 图片背景经上传压缩（JPEG ≤1600px）后持久化在 localStorage，留出配额余量
 const maxImageDataUrlLength = 4_000_000;
 const configurationOptions = {
@@ -549,10 +568,20 @@ const transition = (
   }
 
   if (command.type === "reset-configuration") {
+    const resolvedThemeId = findTheme(state, state.currentThemeId).item.id;
+    const hasOverrides = Object.keys(state.overrides).length > 0;
     return {
-      currentThemeId: findTheme(state, state.currentThemeId).item.id,
+      currentThemeId: resolvedThemeId,
       customThemes: state.customThemes,
       overrides: {},
+      ...(hasOverrides
+        ? {
+            previousSelection: {
+              currentThemeId: resolvedThemeId,
+              overrides: state.overrides,
+            },
+          }
+        : {}),
     };
   }
 

@@ -7,8 +7,12 @@ import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ColorPopover } from "@/components/ui/color-popover";
 import { SegmentedControl } from "@/components/ui/segmented-control";
-import type { StyleConfiguration } from "@/lib/style-system/style-system";
-import { canvasBackgroundsEqual, customGradientValue } from "@/lib/theme";
+import type {
+  RenderStyle,
+  StyleConfiguration,
+} from "@/lib/style-system/style-system";
+import { formatGradientBackground } from "@/lib/style-system/style-system";
+import type { UpdateConfigurationResult } from "@/store/theme";
 import { processBackgroundImageFile } from "./background-image";
 import { BackgroundSwatch } from "./background-swatch";
 import { backgroundColorPresets } from "./color-presets";
@@ -20,13 +24,16 @@ type CustomGradient = Extract<BackgroundChoice, { kind: "custom-gradient" }>;
 type GradientDirection = CustomGradient["direction"];
 
 interface BackgroundPickerProps {
+  isThemeBackground: boolean;
   labelledBy: string;
-  onChange: (background: BackgroundChoice) => void;
+  onChange: (background: BackgroundChoice) => UpdateConfigurationResult;
   onResetToTheme: () => void;
-  themeBackground: BackgroundChoice;
+  themeFrost?: RenderStyle["frost"];
   themePreviewStyle: CSSProperties;
   value: BackgroundChoice;
 }
+
+const quotaErrorMessage = "本地存储空间不足，请删除部分自定义主题后重试";
 
 const defaultSolidColor = "#ffffff";
 const defaultGradient: CustomGradient = {
@@ -47,10 +54,11 @@ const gradientDirectionOptions = (
 const gradientDirectionLabelId = "gradient-direction-label";
 
 export const BackgroundPicker = ({
+  isThemeBackground,
   labelledBy,
   onChange,
   onResetToTheme,
-  themeBackground,
+  themeFrost,
   themePreviewStyle,
   value,
 }: BackgroundPickerProps) => {
@@ -63,11 +71,16 @@ export const BackgroundPicker = ({
 
   const openFileDialog = () => fileInputRef.current?.click();
 
+  const applyBackground = (background: BackgroundChoice) => {
+    setUploadError(undefined);
+    onChange(background);
+  };
+
   const changeSolidColor = (color: string) =>
-    onChange({ color, kind: "solid" });
+    applyBackground({ color, kind: "solid" });
   const changeGradientStops = (
     stops: Partial<Pick<CustomGradient, "from" | "to">>
-  ) => onChange({ ...gradient, ...stops });
+  ) => applyBackground({ ...gradient, ...stops });
   const changeGradientFrom = (from: string) => changeGradientStops({ from });
   const changeGradientTo = (to: string) => changeGradientStops({ to });
 
@@ -87,7 +100,10 @@ export const BackgroundPicker = ({
     try {
       const processed = await processBackgroundImageFile(file);
       // 换图按新图片重新开始：磨砂回到无，避免旧档位套到新图上
-      onChange({ frost: "none", kind: "image", ...processed });
+      const result = onChange({ frost: "none", kind: "image", ...processed });
+      if (!result.ok) {
+        setUploadError(quotaErrorMessage);
+      }
     } catch {
       setUploadError("图片过大或无法读取，请换一张试试");
     } finally {
@@ -102,17 +118,24 @@ export const BackgroundPicker = ({
     >
       <div className="grid grid-cols-4 gap-2">
         <BackgroundSwatch
-          active={canvasBackgroundsEqual(value, themeBackground)}
+          active={isThemeBackground}
           label="主题背景"
           onSelect={onResetToTheme}
           preview={
-            <span className="block size-full" style={themePreviewStyle} />
+            themeFrost ? (
+              <>
+                <span style={themeFrost.blurLayer} />
+                <span style={themeFrost.veil} />
+              </>
+            ) : (
+              <span className="block size-full" style={themePreviewStyle} />
+            )
           }
         />
         <BackgroundSwatch
           active={value.kind === "solid"}
           label="纯色"
-          onSelect={() => onChange({ color: solidColor, kind: "solid" })}
+          onSelect={() => applyBackground({ color: solidColor, kind: "solid" })}
           preview={
             <span
               className="block size-full"
@@ -123,12 +146,12 @@ export const BackgroundPicker = ({
         <BackgroundSwatch
           active={value.kind === "custom-gradient"}
           label="渐变"
-          onSelect={() => onChange({ ...gradient })}
+          onSelect={() => applyBackground({ ...gradient })}
           preview={
             <span
               className="block size-full"
               style={{
-                backgroundImage: customGradientValue(
+                backgroundImage: formatGradientBackground(
                   gradient.from,
                   gradient.to,
                   gradient.direction
@@ -192,7 +215,7 @@ export const BackgroundPicker = ({
           <SegmentedControl
             labelledBy={gradientDirectionLabelId}
             onChange={(direction) =>
-              onChange({
+              applyBackground({
                 ...gradient,
                 direction: direction as GradientDirection,
               })
@@ -219,7 +242,9 @@ export const BackgroundPicker = ({
       )}
 
       {uploadError ? (
-        <p className="text-destructive text-[12px]">{uploadError}</p>
+        <p className="text-destructive text-[12px]" role="alert">
+          {uploadError}
+        </p>
       ) : null}
 
       <input

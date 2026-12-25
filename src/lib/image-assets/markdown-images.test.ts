@@ -20,9 +20,10 @@ it("定位返回可替换地址范围，忽略普通链接与代码", () => {
   ).toBeNull();
 });
 
-it("代码说明中的右括号导致定位歧义时保留原文", () => {
+it("代码说明中的右括号导致定位歧义时预检返回 null 并保留原文", () => {
   const markdown =
     '前文\n\n![a `]` b](https://images.example/a.png "标题")\n\n后文';
+  expect(findRemoteImage(markdown, "https://images.example/a.png")).toBeNull();
   expect(
     replaceRemoteImage(markdown, "https://images.example/a.png", "image:local")
   ).toBe(markdown);
@@ -81,8 +82,35 @@ it("清理差集保留正文引用（含参数、引用式），忽略代码", (
   ).toEqual(["unused"]);
 });
 
+it("清理差集按 --- 分段保护跨卡同名引用定义及被 --- 拆开的围栏后图片", () => {
+  const duplicateDefs = [
+    "![First][photo]",
+    "",
+    "[photo]: image:aaaaaaaaaa",
+    "",
+    "---",
+    "",
+    "![Second][photo]",
+    "",
+    "[photo]: image:bbbbbbbbbb",
+  ].join("\n");
+  expect(
+    unusedImageIds(["aaaaaaaaaa", "bbbbbbbbbb", "cccccccccc"], duplicateDefs)
+  ).toEqual(["cccccccccc"]);
+
+  const splitFence = [
+    "```md",
+    "code",
+    "---",
+    "![图](image:dddddddddd)",
+    "```",
+  ].join("\n");
+  expect(unusedImageIds(["dddddddddd"], splitFence)).toEqual([]);
+});
+
 it("引用式远程图片明确不改写", () => {
   const content = "![说明][photo]\n\n[photo]: https://images.example/a.png";
+  expect(findRemoteImage(content, "https://images.example/a.png")).toBeNull();
   expect(
     replaceRemoteImage(content, "https://images.example/a.png", "image:abc")
   ).toBe(content);

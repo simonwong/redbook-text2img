@@ -1,7 +1,7 @@
 import {
   imageImportErrorCode,
   imageImportErrors,
-} from "../../../lib/image-proxy/errors";
+} from "../../../lib/image-assets/errors";
 import { fetchImage } from "../../../lib/image-proxy/fetch-image";
 import { createRateLimiter } from "../../../lib/image-proxy/rate-limit";
 
@@ -10,9 +10,16 @@ export const runtime = "nodejs";
 // 来源头可以被非浏览器客户端伪造，按 IP 限流压住把代理当免费出口的连续调用
 const allowRequest = createRateLimiter(30, 60_000);
 
+function firstAddress(value: string | null): string {
+  return value?.split(",")[0]?.trim() ?? "";
+}
+
 function clientAddress(request: Request): string {
   return (
-    request.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown"
+    firstAddress(request.headers.get("x-vercel-forwarded-for")) ||
+    firstAddress(request.headers.get("x-real-ip")) ||
+    firstAddress(request.headers.get("x-forwarded-for")) ||
+    "unknown"
   );
 }
 
