@@ -5,6 +5,7 @@ interface ShareIconProps {
 
 export const ShareIcon: React.FC<ShareIconProps> = ({ color, size = 22 }) => (
   <svg
+    aria-hidden="true"
     fill="none"
     height={size}
     stroke={color}

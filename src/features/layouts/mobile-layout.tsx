@@ -13,6 +13,7 @@ import {
 import { SettingsDrawer } from "@/features/configurator/settings-drawer";
 import { EditorCard } from "@/features/editor";
 import { PreviewCard } from "@/features/preview";
+import { usePreviewNavigationStore } from "@/store/preview-navigation";
 import { useSettingsPanelStore } from "@/store/theme";
 
 export const MobileLayout = () => {
@@ -20,6 +21,7 @@ export const MobileLayout = () => {
   const [settingsPending, setSettingsPending] = useState(false);
   const previewButtonRef = useRef<HTMLButtonElement>(null);
   const settingsPendingRef = useRef(false);
+  const isExporting = usePreviewNavigationStore((s) => s.isExporting);
   const { isOpen: settingsOpen, setIsOpen: setSettingsOpen } =
     useSettingsPanelStore();
 
@@ -31,7 +33,17 @@ export const MobileLayout = () => {
     setSettingsPending(false);
   };
 
+  const handlePreviewOpenChange = (open: boolean) => {
+    if (!open && isExporting) {
+      return;
+    }
+    setPreviewOpen(open);
+  };
+
   const handleOpenSettings = () => {
+    if (isExporting) {
+      return;
+    }
     settingsPendingRef.current = true;
     setSettingsPending(true);
     setSettingsOpen(true);
@@ -52,11 +64,12 @@ export const MobileLayout = () => {
       </button>
 
       <Drawer
+        dismissible={!isExporting}
         onAnimationEnd={handlePreviewAnimationEnd}
-        onOpenChange={setPreviewOpen}
+        onOpenChange={handlePreviewOpenChange}
         open={previewOpen}
       >
-        <DrawerContent className="min-h-[85vh]">
+        <DrawerContent className="h-[85dvh] max-h-[88dvh] data-[vaul-drawer-direction=bottom]:max-h-[88dvh]">
           <DrawerHeader className="p-0">
             <DrawerTitle className="sr-only">图片预览</DrawerTitle>
             <DrawerDescription className="sr-only">

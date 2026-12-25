@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseMarkdownToImages } from "../markdown-parser";
-import { autoSplit, type SplitUnit } from "./auto-split";
+import type { SplitUnit } from "./auto-split";
+import { autoSplit } from "./auto-split";
 
 const unit = (
   line: number,
@@ -132,5 +133,108 @@ describe("autoSplit.splitSegment", () => {
   it("任何一边为空时不拆", () => {
     expect(autoSplit.splitSegment(cover, 1)).toBeNull();
     expect(autoSplit.splitSegment(cover, 99)).toBeNull();
+  });
+
+  it("末尾单张内容图片拆到续页后仍按正文处理，不变成裁切图片页", () => {
+    const [mixed] = parseMarkdownToImages(
+      "# 标题\n\n一段正文\n\n![说明](image:abc?size=m)"
+    );
+    const result = autoSplit.splitSegment(mixed, 5);
+    expect(result?.[1]).toMatchObject({
+      content: "![说明](image:abc?size=m)",
+      id: "segment-1-next",
+      image: null,
+      isCover: false,
+      isImagePage: false,
+      title: "标题",
+    });
+  });
+
+  it("首张被拆出后仅剩单张内容图片时也保持正文身份，不误判为图片页", () => {
+    const [imageFirst] = parseMarkdownToImages(
+      "![说明](image:abc?size=s)\n\n很长的后续正文"
+    );
+    const result = autoSplit.splitSegment(imageFirst, 3);
+    expect(result?.[0]).toMatchObject({
+      content: "![说明](image:abc?size=s)\n",
+      id: "segment-1",
+      image: null,
+      isCover: false,
+      isImagePage: false,
+    });
+  });
+
+  it("全写 1. 的有序列表跨多页拆分时，续页携带递增的 orderedListStart 且不改写源码", () => {
+    const lines = Array.from({ length: 6 }, (_, i) => `1. 第 ${i + 1} 项`);
+    const [segment] = parseMarkdownToImages(lines.join("\n"));
+    const blocks = autoSplit.collectBlockLines({
+      children: [
+        {
+          children: lines.map((_, i) => ({
+            position: { start: { line: i + 1 } },
+            tagName: "li",
+            type: "element",
+          })),
+          position: { start: { line: 1 } },
+          properties: {},
+          tagName: "ol",
+          type: "element",
+        },
+      ],
+      type: "root",
+    });
+
+    // 第 1 次拆分：第 3 项（line=3）开始落到第 2 页 -> orderedListStart = 3
+    const firstSplit = autoSplit.splitSegment(segment, 3, blocks);
+    expect(firstSplit?.[0].orderedListStart).toBeUndefined();
+    expect(firstSplit?.[1].orderedListStart).toBe(3);
+    expect(firstSplit?.[1].content.startsWith("1. 第 3 项")).toBe(true);
+
+    // 第 2 次拆分（对续页再拆）：从第 2 页的第 3 项（line=3）落到第 3 页 -> orderedListStart = 3 + 2 = 5
+    const secondPage = firstSplit?.[1];
+    expect(secondPage).toBeDefined();
+    if (secondPage) {
+      const secondBlocks = autoSplit.collectBlockLines({
+        children: [
+          {
+            children: [1, 2, 3, 4].map((line) => ({
+              position: { start: { line } },
+              tagName: "li",
+              type: "element",
+            })),
+            position: { start: { line: 1 } },
+            properties: {},
+            tagName: "ol",
+            type: "element",
+          },
+        ],
+        type: "root",
+      });
+      const secondSplit = autoSplit.splitSegment(secondPage, 3, secondBlocks);
+      expect(secondSplit?.[0].orderedListStart).toBe(3);
+      expect(secondSplit?.[1].orderedListStart).toBe(5);
+    }
+  });
+
+  it("非 1 起始（start=5）的有序列表拆分时按原起始值累加", () => {
+    const [segment] = parseMarkdownToImages("5. 五\n6. 六\n7. 七\n8. 八");
+    const blocks = autoSplit.collectBlockLines({
+      children: [
+        {
+          children: [1, 2, 3, 4].map((line) => ({
+            position: { start: { line } },
+            tagName: "li",
+            type: "element",
+          })),
+          position: { start: { line: 1 } },
+          properties: { start: 5 },
+          tagName: "ol",
+          type: "element",
+        },
+      ],
+      type: "root",
+    });
+    const split = autoSplit.splitSegment(segment, 3, blocks);
+    expect(split?.[1].orderedListStart).toBe(7);
   });
 });

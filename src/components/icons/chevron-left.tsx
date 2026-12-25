@@ -8,6 +8,7 @@ export const ChevronLeftIcon: React.FC<ChevronLeftIconProps> = ({
   size = 24,
 }) => (
   <svg
+    aria-hidden="true"
     fill="none"
     height={size}
     stroke={color}

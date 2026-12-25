@@ -1,8 +1,10 @@
-import type { HeaderBarStyle } from "@/lib/theme";
-import { ChevronLeftIcon, MenuCircleIcon, ShareIcon } from "./icons";
+import { ChevronLeftIcon } from "@/components/icons/chevron-left";
+import { MenuCircleIcon } from "@/components/icons/menu-circle";
+import { ShareIcon } from "@/components/icons/share";
+import type { RenderHeader } from "@/lib/style-system/types";
 
 interface HeaderBarProps {
-  config: HeaderBarStyle;
+  config: RenderHeader;
 }
 
 /** 装饰性导航栏组件（如 Apple Notes 风格） */
@@ -20,10 +22,12 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({ config }) => {
         background,
       }}
     >
-      <div>{icons.backArrow && <ChevronLeftIcon color={iconColor} />}</div>
+      <div>
+        {icons.backArrow ? <ChevronLeftIcon color={iconColor} /> : null}
+      </div>
       <div style={{ display: "flex", gap: "12px" }}>
-        {icons.share && <ShareIcon color={iconColor} />}
-        {icons.menu && <MenuCircleIcon color={iconColor} />}
+        {icons.share ? <ShareIcon color={iconColor} /> : null}
+        {icons.menu ? <MenuCircleIcon color={iconColor} /> : null}
       </div>
     </div>
   );

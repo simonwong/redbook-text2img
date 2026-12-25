@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BlockLines, SplitUnit } from "@/lib/auto-split/auto-split";
 import { autoSplit } from "@/lib/auto-split/auto-split";
 import type { ImageSegment } from "@/lib/markdown-parser";
 import { useContentThemeStore, useWatermarkStore } from "@/store/theme";
+import { selectLayoutStyleKey } from "./hooks/layout-style-key";
 import { ImagePreview } from "./image-preview";
 
 /** 一个分段最多续出的张数，防止异常内容让拆分无限进行 */
@@ -105,23 +106,45 @@ export const AutoSplitMeasurer = ({
   rootId,
   segment,
 }: AutoSplitMeasurerProps) => {
-  const { currentThemeId, customThemes, overrides } = useContentThemeStore();
+  const layoutStyleKey = useContentThemeStore(selectLayoutStyleKey);
   const { signature, showPageNumber } = useWatermarkStore();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const blockLinesRef = useRef<BlockLines[]>([]);
-  const [splitLine, setSplitLine] = useState<number | null>(null);
+  const [splitResult, setSplitResult] = useState<{
+    continuationListStart: number | undefined;
+    line: number;
+  } | null>(null);
   const [restPages, setRestPages] = useState<ImageSegment[]>([]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 内容、主题、样式配置、署名/页码变化后都要重新量
-  useLayoutEffect(() => {
+  // 隐藏测量层使用 useEffect（而非同步 useLayoutEffect），每层提交后重置 React
+  // 嵌套更新计数，避免 25–40 页超长文档触发 Maximum update depth exceeded；
+  // layoutStyleKey 已包含 hasFrost/cardFrame/hasHeaderBar，节点重挂时会自动重新绑定。
+  // biome-ignore lint/correctness/useExhaustiveDependencies: 内容、排版布局样式、署名/页码变化后都要重新量
+  useEffect(() => {
     const content = contentRef.current;
-    // 续页是图片页时没有内容区，ref 为空
     if (!content || depth >= MAX_DEPTH) {
-      setSplitLine(null);
+      setSplitResult((current) => (current === null ? current : null));
       return;
     }
-    const measure = () =>
-      setSplitLine(measureSplitLine(content, blockLinesRef.current));
+    const measure = () => {
+      const blocks = blockLinesRef.current;
+      const line = measureSplitLine(content, blocks);
+      if (!line) {
+        setSplitResult((current) => (current === null ? current : null));
+        return;
+      }
+      const continuationListStart = autoSplit.resolveContinuationListStart(
+        blocks,
+        line,
+        segment.orderedListStart
+      );
+      setSplitResult((current) =>
+        current?.line === line &&
+        current.continuationListStart === continuationListStart
+          ? current
+          : { continuationListStart, line }
+      );
+    };
     measure();
     content.addEventListener("load", measure, true);
     const observer = new MutationObserver(measure);
@@ -132,17 +155,23 @@ export const AutoSplitMeasurer = ({
     };
   }, [
     depth,
+    layoutStyleKey,
     segment.content,
-    currentThemeId,
-    customThemes,
-    overrides,
+    segment.orderedListStart,
     signature,
     showPageNumber,
   ]);
 
   const parts = useMemo(
-    () => (splitLine ? autoSplit.splitSegment(segment, splitLine) : null),
-    [segment, splitLine]
+    () =>
+      splitResult
+        ? autoSplit.splitSegment(
+            segment,
+            splitResult.line,
+            splitResult.continuationListStart
+          )
+        : null,
+    [segment, splitResult]
   );
   const rest = parts?.[1];
   const handleRestPages = useCallback(
@@ -150,7 +179,7 @@ export const AutoSplitMeasurer = ({
     []
   );
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     if (!parts) {
       onPages(rootId, [segment]);
       return;

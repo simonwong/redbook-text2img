@@ -1,15 +1,10 @@
 "use client";
 
 import { useMemo, useSyncExternalStore } from "react";
-import ReactMarkdown, {
-  defaultUrlTransform,
-  type UrlTransform,
-} from "react-markdown";
-import {
-  autoSplit,
-  type BlockLines,
-  type PositionedNode,
-} from "@/lib/auto-split/auto-split";
+import type { UrlTransform } from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
+import type { BlockLines, PositionedNode } from "@/lib/auto-split/auto-split";
+import { autoSplit } from "@/lib/auto-split/auto-split";
 import { imageAssets } from "@/lib/image-assets/image-assets";
 import { imageReference } from "@/lib/image-reference";
 import type { ImageSegment } from "@/lib/markdown-parser";
@@ -20,7 +15,58 @@ import { ContentImage } from "./content-image";
 import { HeaderBar } from "./header-bar";
 import { ImageParagraph } from "./image-paragraph";
 
-const remoteImagePattern = /^https?:\/\//i;
+const remoteImagePattern = /^https?:\/\//iu;
+
+interface HastNode extends PositionedNode {
+  children?: HastNode[];
+  properties?: Record<string, unknown>;
+}
+
+const markPreviewNodes = (node: HastNode, parentTagName?: string): void => {
+  if (
+    node.type === "element" &&
+    node.tagName === "code" &&
+    parentTagName === "pre"
+  ) {
+    node.properties = {
+      ...node.properties,
+      "data-code-block": "true",
+    };
+  }
+  if (!node.children) {
+    return;
+  }
+  if (node.type === "root") {
+    const firstElement = node.children.find(
+      (child) => child.type === "element"
+    );
+    if (firstElement?.tagName === "ol") {
+      firstElement.properties = {
+        ...firstElement.properties,
+        "data-first-ol": "true",
+      };
+    }
+  }
+  const currentTag = node.type === "element" ? node.tagName : undefined;
+  for (const child of node.children) {
+    markPreviewNodes(child, currentTag);
+  }
+};
+
+const rehypeMarkPreviewNodes = () => (tree: HastNode) => {
+  markPreviewNodes(tree);
+};
+
+const orderedListIndent = (maxNumber: number): string => {
+  const digits = String(Math.max(1, maxNumber)).length;
+  if (digits <= 1) {
+    return "1.7em";
+  }
+  if (digits === 2) {
+    return "2.35em";
+  }
+  return `${(0.85 + digits * 0.72).toFixed(2)}em`;
+};
 
 const transformImageUrl: UrlTransform = (url, key, node) => {
   if (key === "src") {
@@ -79,11 +125,12 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
     () =>
       blockLinesRef
         ? [
+            rehypeMarkPreviewNodes,
             () => (tree: PositionedNode) => {
               blockLinesRef.current = autoSplit.collectBlockLines(tree);
             },
           ]
-        : [],
+        : [rehypeMarkPreviewNodes],
     [blockLinesRef]
   );
   const rootClassName = measureOnly ? "img-measure" : "img-preview";
@@ -134,8 +181,10 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
               blockquote: ({ children }) => (
                 <blockquote style={styles.blockquote}>{children}</blockquote>
               ),
-              code: ({ className, children }) => {
-                const isCodeBlock = className?.includes("language-");
+              code: ({ children, node }) => {
+                const isCodeBlock = Boolean(
+                  node?.properties?.["data-code-block"]
+                );
                 if (isCodeBlock) {
                   return <code>{children}</code>;
                 }
@@ -158,6 +207,31 @@ export const ImagePreview: React.FC<ImagePreviewProps> = ({
                 />
               ),
               li: ({ children }) => <li style={styles.li}>{children}</li>,
+              ol: ({ children, node, start }) => {
+                const isFirstOl = Boolean(node?.properties?.["data-first-ol"]);
+                const effectiveStart =
+                  isFirstOl && segment.orderedListStart !== undefined
+                    ? segment.orderedListStart
+                    : (start ?? 1);
+                const itemCount = (node?.children ?? []).filter(
+                  (child) => child.type === "element" && child.tagName === "li"
+                ).length;
+                const maxNumber = effectiveStart + Math.max(itemCount - 1, 0);
+                return (
+                  <ol
+                    start={effectiveStart}
+                    style={
+                      {
+                        ...styles.ol,
+                        "--ol-indent": orderedListIndent(maxNumber),
+                        counterReset: `rb-ol ${effectiveStart - 1}`,
+                      } as React.CSSProperties
+                    }
+                  >
+                    {children}
+                  </ol>
+                );
+              },
               p: (props) => (
                 <ImageParagraph
                   {...props}

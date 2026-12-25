@@ -8,6 +8,7 @@ export const MenuCircleIcon: React.FC<MenuCircleIconProps> = ({
   size = 22,
 }) => (
   <svg
+    aria-hidden="true"
     fill="none"
     height={size}
     stroke={color}

@@ -32,7 +32,6 @@ export function useDevice() {
 
   return {
     isHydrated: mode !== null,
-    isMobile: mode === null ? null : mode === "mobile",
     mode,
   };
 }

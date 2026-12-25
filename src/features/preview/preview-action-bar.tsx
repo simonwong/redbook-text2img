@@ -30,6 +30,7 @@ export const PreviewActionBar = ({
     <Button
       aria-label="设置样式"
       className="h-11 pr-[13px] pl-[11px] md:h-8"
+      disabled={isExporting}
       onClick={onToggleSettings}
       variant="mesh-glass"
     >
@@ -64,7 +65,7 @@ export const PreviewActionBar = ({
       </Tooltip>
       <Separator />
       <Tooltip content="设置样式">
-        {closeDrawerOnSettings ? (
+        {closeDrawerOnSettings && !isExporting ? (
           <DrawerClose asChild>{settingsButton}</DrawerClose>
         ) : (
           settingsButton
