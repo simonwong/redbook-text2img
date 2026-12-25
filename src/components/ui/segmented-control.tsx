@@ -9,6 +9,7 @@ interface SegmentedControlOption {
 
 interface SegmentedControlProps {
   className?: string;
+  describedBy?: string;
   disabled?: boolean;
   labelledBy?: string;
   onChange: (value: string) => void;
@@ -21,10 +22,12 @@ export const SegmentedControl = ({
   value,
   onChange,
   className,
+  describedBy,
   disabled = false,
   labelledBy,
 }: SegmentedControlProps) => (
   <fieldset
+    aria-describedby={describedBy}
     aria-disabled={disabled || undefined}
     aria-labelledby={labelledBy}
     className={cn(

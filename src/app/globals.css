@@ -36,8 +36,8 @@
   --ds-ground: #fff;
   --ds-ink: #17181a;
   --ds-ink-2: #6b6a66;
-  /* 三级文字用于 11px 的说明与占位，保持在 3:1 以上 */
-  --ds-ink-3: #8a8984;
+  /* 三级文字用于说明与占位，对面板底色保持 WCAG AA 4.5:1 以上 */
+  --ds-ink-3: #706f6b;
   /* 品牌红取自 logo；danger 同色相但更深，用在文字上对比度够 */
   --ds-brand: #ff3b4a;
   /* 镭射标志平时的底板与图案 */
@@ -149,7 +149,8 @@
   --ds-ground: #0f1011;
   --ds-ink: #f3f3f1;
   --ds-ink-2: #a6a5a1;
-  --ds-ink-3: #807f7b;
+  /* 对浮层与面板底色保持 WCAG AA 4.5:1 以上 */
+  --ds-ink-3: #92918c;
   --ds-brand: #ff5462;
   --ds-logo-rest: #f3f4f9;
   --ds-logo-plate: linear-gradient(180deg, #2c2d31, #1a1b1e);

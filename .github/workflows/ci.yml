@@ -24,11 +24,78 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # 只检查本次变更的文件，仓库级 lint 不在约定流程内
       - name: Lint changed files
-        if: github.event_name == 'pull_request'
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
         run: |
-          files=$(git diff --name-only --diff-filter=ACMR "origin/${{ github.base_ref }}...HEAD" -- '*.ts' '*.tsx' '*.css' '*.json' '*.jsonc' '*.mjs')
-          if [ -n "$files" ]; then
-            echo "$files" | xargs pnpm exec ultracite check
+          ZERO_SHA="0000000000000000000000000000000000000000"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            range="origin/${BASE_REF}...HEAD"
+          elif [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "$ZERO_SHA" ] && git cat-file -e "${BEFORE_SHA}^{commit}" 2>/dev/null; then
+            range="${BEFORE_SHA}...${HEAD_SHA}"
+          elif git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+            range="HEAD~1...HEAD"
+          else
+            range=""
+          fi
+
+          if [ -n "$range" ]; then
+            git diff --name-only -z --diff-filter=ACMR "$range" -- '*.ts' '*.tsx' '*.css' '*.json' '*.jsonc' '*.mjs' \
+              | xargs -0 -r pnpm exec ultracite check
           fi
       - run: pnpm test
       - run: pnpm build
+
+  e2e:
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Resolve Playwright metadata
+        id: playwright
+        run: |
+          version=$(node -p "require('@playwright/test/package.json').version")
+          results_dir=$(node -p "require('node:path').join(require('node:os').tmpdir(), 'redbook-text2img-playwright-results')")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "results-dir=$results_dir" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium browser
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Install Chromium system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm exec playwright install-deps chromium
+      - name: Run Playwright E2E tests
+        env:
+          CI: "true"
+          PLAYWRIGHT_HTML_OPEN: never
+        run: pnpm test:e2e --reporter=list,html
+      - name: Upload Playwright HTML report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7
+          path: playwright-report/
+      - name: Upload Playwright failure traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          if-no-files-found: ignore
+          retention-days: 7
+          path: ${{ steps.playwright.outputs.results-dir }}

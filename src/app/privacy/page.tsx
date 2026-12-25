@@ -76,7 +76,7 @@ const PrivacyPage = () => (
       <section className={sectionClassName}>
         <h2 className={headingClassName}>如何删除数据</h2>
         <p className={bodyClassName}>
-          在浏览器设置里清除本站的站点数据，会删除上面列出的全部本地数据，包括图片。只想释放图片占用的空间，可以在设置面板的「图片」分组中选择「清理未使用图片」。
+          在浏览器设置里清除本站的站点数据，会删除上面列出的全部本地数据，包括图片。只想释放图片占用的空间，可以在设置面板的「图片设置」分组中选择「清理未使用图片」。
         </p>
       </section>
 

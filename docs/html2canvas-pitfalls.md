@@ -91,9 +91,9 @@ html2canvas-pro 把 CSS `filter`（`blur()`、`brightness()`、`saturate()`、`d
 
 仓库曾用补丁修正，2.6.9 上游已采用相同算法（`2rx × 2ry` 离屏画布，区域外填最后一个色标），补丁已移除。升级 html2canvas-pro 时以 `tests/e2e/theme-system-release.spec.ts` 的 9:16 接缝测试回归。
 
-## 9. 内容图片导出前必须等解码与布局
+## 9. 内容图片与静态背景图导出前必须等解码与布局
 
-html2canvas-pro 只等图片像素加载，不等预览 DOM 按图片尺寸完成布局；图片尚未解码时，测得的高度可能为 0。`src/features/preview/hooks/use-image-export.ts` 在单张与批量共用的绘制入口等待资产占位更新，再通过 `Promise.all` 等待节点内所有 `img.decode()`，最后调用 html2canvas-pro。资产加载超过 10 秒或解码失败时终止本次导出。不要把等待移到某个按钮或仅保留批量切页的两帧等待。
+html2canvas-pro 只等图片像素加载，不等预览 DOM 按图片尺寸完成布局；图片尚未解码时，测得的高度可能为 0。`src/features/preview/hooks/use-image-export.ts` 在单张与批量共用的绘制入口等待资产占位更新，再通过 `Promise.all` 等待节点内所有 `img.decode()` 以及导出节点树中所有 CSS `background-image: url(...)`（含 `public/themes/*.webp` 同源预设背景）加载并解码，最后调用 html2canvas-pro。加载超过 10 秒或解码失败时终止本次导出。不要把等待移到某个按钮或仅保留批量切页的两帧等待。
 
 当前 `useCORS: true` 配置下，跨域图片没有 CORS 许可时，html2canvas-pro 会在加载失败后静默跳过图片：导出成功但缺图，而非抛出可捕获的导出错误。因此 http/https 图片必须先导入本地资产库；未导入外链与缺失资产均以文字占位导出，导入按钮与错误操作区通过 `data-export-ignore` 仅从克隆节点移除。
 
