@@ -95,6 +95,36 @@ const measureSplitLine = (
   });
 };
 
+interface SplitResult {
+  continuationListStart: number | undefined;
+  line: number;
+}
+
+interface MeasurementState {
+  key: string;
+  split: SplitResult | null;
+}
+
+interface RestPagesState {
+  key: string;
+  pages: ImageSegment[];
+}
+
+const arePagesEqual = (
+  current: readonly ImageSegment[],
+  next: readonly ImageSegment[]
+): boolean =>
+  current.length === next.length &&
+  current.every(
+    (page, index) =>
+      page.id === next[index].id &&
+      page.content === next[index].content &&
+      page.isCover === next[index].isCover &&
+      page.isImagePage === next[index].isImagePage &&
+      page.orderedListStart === next[index].orderedListStart &&
+      page.title === next[index].title
+  );
+
 /**
  * 自动拆分的量高度副本：按真实样式把一张卡片渲染在看不见的地方，找出放不下的第一行，
  * 前半留作这一张，后半交给下一层同样处理，直到放得下为止，再把整串结果逐层报回去。
@@ -110,27 +140,44 @@ export const AutoSplitMeasurer = ({
   const { signature, showPageNumber } = useWatermarkStore();
   const contentRef = useRef<HTMLDivElement | null>(null);
   const blockLinesRef = useRef<BlockLines[]>([]);
-  const [splitResult, setSplitResult] = useState<{
-    continuationListStart: number | undefined;
-    line: number;
-  } | null>(null);
-  const [restPages, setRestPages] = useState<ImageSegment[]>([]);
+  const [measurement, setMeasurement] = useState<MeasurementState | null>(null);
+  const [restResult, setRestResult] = useState<RestPagesState | null>(null);
+
+  const measurementKey = JSON.stringify([
+    depth,
+    layoutStyleKey,
+    signature,
+    showPageNumber,
+    segment.id,
+    segment.isCover,
+    segment.orderedListStart ?? null,
+    segment.content,
+  ]);
+  const isMeasured = measurement?.key === measurementKey;
+  const splitResult = measurement?.split ?? null;
 
   // 隐藏测量层使用 useEffect（而非同步 useLayoutEffect），每层提交后重置 React
   // 嵌套更新计数，避免 25–40 页超长文档触发 Maximum update depth exceeded；
-  // layoutStyleKey 已包含 hasFrost/cardFrame/hasHeaderBar，节点重挂时会自动重新绑定。
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 内容、排版布局样式、署名/页码变化后都要重新量
+  // 仅当整条递归链对当前 measurementKey 全部量完后才向上汇报，避免暴露中间半成品页数。
   useEffect(() => {
     const content = contentRef.current;
     if (!content || depth >= MAX_DEPTH) {
-      setSplitResult((current) => (current === null ? current : null));
+      setMeasurement((current) =>
+        current?.key === measurementKey && current.split === null
+          ? current
+          : { key: measurementKey, split: null }
+      );
       return;
     }
     const measure = () => {
       const blocks = blockLinesRef.current;
       const line = measureSplitLine(content, blocks);
       if (!line) {
-        setSplitResult((current) => (current === null ? current : null));
+        setMeasurement((current) =>
+          current?.key === measurementKey && current.split === null
+            ? current
+            : { key: measurementKey, split: null }
+        );
         return;
       }
       const continuationListStart = autoSplit.resolveContinuationListStart(
@@ -138,11 +185,15 @@ export const AutoSplitMeasurer = ({
         line,
         segment.orderedListStart
       );
-      setSplitResult((current) =>
-        current?.line === line &&
-        current.continuationListStart === continuationListStart
+      setMeasurement((current) =>
+        current?.key === measurementKey &&
+        current.split?.line === line &&
+        current.split.continuationListStart === continuationListStart
           ? current
-          : { continuationListStart, line }
+          : {
+              key: measurementKey,
+              split: { continuationListStart, line },
+            }
       );
     };
     measure();
@@ -153,14 +204,7 @@ export const AutoSplitMeasurer = ({
       content.removeEventListener("load", measure, true);
       observer.disconnect();
     };
-  }, [
-    depth,
-    layoutStyleKey,
-    segment.content,
-    segment.orderedListStart,
-    signature,
-    showPageNumber,
-  ]);
+  }, [depth, measurementKey, segment.orderedListStart]);
 
   const parts = useMemo(
     () =>
@@ -174,20 +218,38 @@ export const AutoSplitMeasurer = ({
     [segment, splitResult]
   );
   const rest = parts?.[1];
+  const childKey =
+    parts && splitResult
+      ? `${measurementKey}\0${splitResult.line}\0${splitResult.continuationListStart ?? ""}`
+      : null;
+
   const handleRestPages = useCallback(
-    (_rootId: string, pages: ImageSegment[]) => setRestPages(pages),
-    []
+    (_rootId: string, pages: ImageSegment[]) => {
+      if (!childKey) {
+        return;
+      }
+      setRestResult((current) =>
+        current?.key === childKey && arePagesEqual(current.pages, pages)
+          ? current
+          : { key: childKey, pages }
+      );
+    },
+    [childKey]
   );
 
   useEffect(() => {
+    if (!isMeasured) {
+      return;
+    }
     if (!parts) {
       onPages(rootId, [segment]);
       return;
     }
-    const [head, tail] = parts;
-    const tailPages = restPages[0]?.id === tail.id ? restPages : [tail];
-    onPages(rootId, [head, ...tailPages]);
-  }, [onPages, parts, restPages, rootId, segment]);
+    if (!childKey || restResult?.key !== childKey) {
+      return;
+    }
+    onPages(rootId, [parts[0], ...restResult.pages]);
+  }, [childKey, isMeasured, onPages, parts, restResult, rootId, segment]);
 
   return (
     <>
