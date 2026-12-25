@@ -4,54 +4,12 @@
  */
 
 import type { Properties as CSSProperties } from "csstype";
-import type { ContentImageReference } from "../image-reference";
 import type { AdjustedStyle } from "./adjustments";
-import type { CardStyle } from "./card";
-import type { FrostLayers } from "./frost";
+import { getFontFamily } from "./fonts";
 import { typography } from "./tokens";
-import type { CoverStyleOverride } from "./types";
+import type { CoverStyleOverride, GeneratedStyles } from "./types";
 
-/** Generated CSS styles for Markdown rendering */
-export interface GeneratedStyles {
-  a: CSSProperties;
-  blockquote: CSSProperties;
-  /** 卡片尺寸与白边层：预览、溢出判定、缩放与导出都从这里读取 */
-  card: CardStyle;
-  code: CSSProperties;
-  container: CSSProperties;
-  content: CSSProperties;
-  em: CSSProperties;
-  figure: CSSProperties;
-  footer: CSSProperties;
-  /**
-   * 图片背景磨砂两层：模糊图片层与纯色蒙层，都铺在容器内、内容下方。
-   * 无磨砂时缺省，容器直接铺背景图。
-   */
-  frost?: FrostLayers;
-  h1: CSSProperties;
-  h2: CSSProperties;
-  h3: CSSProperties;
-  h4: CSSProperties;
-  h5: CSSProperties;
-  h6: CSSProperties;
-  imageLayout: Record<
-    ContentImageReference["align"],
-    Record<
-      ContentImageReference["size"],
-      { figure: CSSProperties; container: CSSProperties }
-    >
-  >;
-  imagePage: CSSProperties;
-  imagePageFooter: CSSProperties;
-  img: CSSProperties;
-  innerContainer: CSSProperties;
-  li: CSSProperties;
-  mark: CSSProperties;
-  p: CSSProperties;
-  pre: CSSProperties;
-  strong: CSSProperties;
-  ul: CSSProperties;
-}
+export type { GeneratedStyles } from "./types";
 
 function imageSizes(
   justifyContent: CSSProperties["justifyContent"],
@@ -121,13 +79,7 @@ export function generateStyles(
 ): GeneratedStyles {
   const { baseFontSize, lineHeight } = style.typography;
   const { padding, paragraphGap, headingGap } = style.spacing;
-  const {
-    bodyHeadingAlignment,
-    card,
-    fontFamily,
-    headingScale,
-    letterSpacing,
-  } = style;
+  const { bodyHeadingAlignment, card, fontFamily } = style;
   const coverStyle = options?.coverStyle;
 
   // 封面标题对齐：优先使用 coverStyle 中的设置,覆盖用户调整
@@ -139,17 +91,16 @@ export function generateStyles(
 
   // Background style (handles solid, gradient, image)
   // Use backgroundImage instead of background shorthand to avoid conflicts with backgroundSize/backgroundPosition
-  // image 类背景（受控图案）可携带自己的 size/repeat，缺省保持 cover 居中
   let backgroundStyle: CSSProperties;
   if (style.background.type === "solid") {
     backgroundStyle = { backgroundColor: style.background.value };
   } else if (style.background.type === "image") {
     backgroundStyle = {
+      ...(style.background.fallbackColor && {
+        backgroundColor: style.background.fallbackColor,
+      }),
       // data-URI 含未编码的单引号，必须加双引号包裹才是合法 url()
       backgroundImage: `url("${style.background.value}")`,
-      ...(style.background.repeat && {
-        backgroundRepeat: style.background.repeat,
-      }),
     };
   } else {
     backgroundStyle = { backgroundImage: style.background.value };
@@ -161,15 +112,19 @@ export function generateStyles(
     : {
         ...backgroundStyle,
         backgroundPosition: "center",
-        backgroundSize: style.background.size ?? "cover",
+        backgroundSize: "cover",
       };
 
-  // 列表符号由 `.img-preview ul li::before` 绘制，只能经自定义属性拿到强调色；
+  // 列表符号由 `.img-preview ul/ol` 规则绘制，只能经自定义属性拿到强调色；
   // 导出前 getComputedStyle 已把它解析成实色，html2canvas-pro 照常还原
-  const listStyle: CSSProperties & Record<"--marker-color", string> = {
+  const orderedListStyle: CSSProperties & Record<"--marker-color", string> = {
     "--marker-color": style.list.markerColor,
     color: style.list.color,
     marginBottom: `${paragraphGap / baseFontSize}em`,
+    textAlign: "left",
+  };
+  const listStyle: CSSProperties & Record<"--marker-color", string> = {
+    ...orderedListStyle,
     paddingLeft: 0,
   };
 
@@ -183,9 +138,8 @@ export function generateStyles(
   ): CSSProperties => ({
     // 展示级标题（h1–h3）取强调色，h4 保持基础标题色
     color: isDisplay ? style.accent : style.heading.color,
-    fontSize: `${scale * (isDisplay ? headingScale : 1) * extraScale}em`,
+    fontSize: `${scale * extraScale}em`,
     fontWeight: style.heading.fontWeight,
-    letterSpacing: isDisplay ? letterSpacing.heading : undefined,
     lineHeight: 1.2,
     marginBottom: `${headingGap / baseFontSize}em`,
     textAlign: useHeadingAlignment ? effectiveHeadingAlignment : "left",
@@ -246,11 +200,12 @@ export function generateStyles(
     blockquote: {
       backgroundColor: style.blockquote.background,
       borderLeft: `3px solid ${style.blockquote.borderColor}`,
+      borderRadius: "0 8px 8px 0",
       boxSizing: "border-box",
       color: style.blockquote.textColor,
-      fontStyle: "italic",
       marginBottom: `${paragraphGap / baseFontSize}em`,
-      paddingLeft: "1em",
+      padding: "0.75em 1em",
+      textAlign: "left",
       width: "100%",
       ...(style.blockquote.boxShadow && {
         boxShadow: style.blockquote.boxShadow,
@@ -259,12 +214,12 @@ export function generateStyles(
 
     code: {
       backgroundColor: style.code.inline.background,
-      borderRadius: "0.25em",
+      borderRadius: "0.3em",
       color: style.code.inline.color,
       display: "inline-block",
       fontSize: "0.875em",
       lineHeight: "inherit",
-      padding: "0.15em 0.4em",
+      padding: "0.12em 0.42em",
     },
 
     container: {
@@ -289,9 +244,11 @@ export function generateStyles(
       flexDirection: "column",
       fontSize: "1em",
       justifyContent: getJustifyContent(coverStyle?.contentVerticalAlign),
-      letterSpacing: letterSpacing.body,
       lineHeight,
       minHeight: 0,
+      ...(coverStyle?.contentHorizontalAlign === "center" && {
+        textAlign: "center",
+      }),
       wordBreak: "break-word",
     },
 
@@ -300,9 +257,11 @@ export function generateStyles(
       fontStyle: "italic",
     },
 
-    // 卡片底部水印颜色 token（布局在 CardWatermark 组件内）：主题斜体次要色，8 主题皆可读
+    // 卡片底部水印：统一使用无衬线等宽数字，避免 Georgia 旧式数字把 02 渲染成 o2
     footer: {
       color: style.emphasis.italic.color,
+      fontFamily: getFontFamily("sans"),
+      fontVariantNumeric: "tabular-nums",
     },
 
     // Headings: h1-h4 use heading alignment, h5-h6 always left
@@ -346,6 +305,8 @@ export function generateStyles(
       padding: "0.1em 0.3em",
     },
 
+    ol: orderedListStyle,
+
     p: {
       color: style.paragraph.color,
       fontSize: "1em",
@@ -357,12 +318,13 @@ export function generateStyles(
 
     pre: {
       backgroundColor: style.code.block.background,
-      borderRadius: "0.4em",
+      borderRadius: "0.5em",
       color: style.code.block.color,
       fontSize: "0.875em",
       lineHeight: 1.5,
       marginBottom: `${paragraphGap / baseFontSize}em`,
-      padding: "0.6em 0.8em",
+      padding: "0.75em 0.95em",
+      textAlign: "left",
       whiteSpace: "pre-wrap",
       width: "100%",
       wordBreak: "break-word",

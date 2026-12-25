@@ -6,8 +6,10 @@
  * 沿 HSL 明度向背景的反方向逐步调整，直到达标或到达明度极值。
  */
 
-import { type CanvasTone, canvasTone } from "./canvas";
-import { contrastRatio, hexToRgb, type Rgb } from "./color-contrast";
+import type { CanvasTone } from "./canvas";
+import { canvasTone, presetReferenceColor } from "./canvas";
+import type { Rgb } from "./color-contrast";
+import { contrastRatio, hexToRgb, relativeLuminance } from "./color-contrast";
 import type { CanvasBackground } from "./types";
 
 /** 基调代表色：浅色基调按纯白算，深色基调按画布最深的墨色算 */
@@ -16,16 +18,60 @@ const toneReferenceColor: Record<CanvasTone, string> = {
   light: "#ffffff",
 };
 
+const rgbToHex = ([red, green, blue]: Rgb): string =>
+  `#${[red, green, blue]
+    .map((channel) =>
+      Math.min(255, Math.max(0, Math.round(channel)))
+        .toString(16)
+        .padStart(2, "0")
+    )
+    .join("")}`;
+
+const customGradientReferenceColor = (
+  from: string,
+  to: string,
+  tone: CanvasTone
+): string => {
+  const fromRgb = hexToRgb(from);
+  const toRgb = hexToRgb(to);
+  const fromLum = relativeLuminance(fromRgb);
+  const toLum = relativeLuminance(toRgb);
+  const fromLight = fromLum > 0.179;
+  const toLight = toLum > 0.179;
+  if (fromLight === toLight) {
+    // 双色同属浅色时取较暗一端、同属深色时取较亮一端，保证整张渐变都能达到 4.5:1
+    if (tone === "light") {
+      return fromLum <= toLum ? from : to;
+    }
+    return fromLum >= toLum ? from : to;
+  }
+  return rgbToHex([
+    (fromRgb[0] + toRgb[0]) / 2,
+    (fromRgb[1] + toRgb[1]) / 2,
+    (fromRgb[2] + toRgb[2]) / 2,
+  ]);
+};
+
 /**
- * 对比度比对的背景代表色。纯色背景取自身，中间调灰底才不会漏判；
- * 渐变、图案与图片没有单一颜色，取所在基调的代表色。
+ * 对比度比对的背景代表色。纯色取自身；内置预设取实测最严苛的像素代表色；
+ * 自定义渐变直接按起止色计算最严苛/中点代表色，避免如 #767676→#767676 的中间调渐变退化成纯白误判；
+ * 用户上传图片取基调代表色。
  */
 export const backgroundReferenceColor = (
   background: CanvasBackground
-): string =>
-  background.kind === "solid"
-    ? background.color
-    : toneReferenceColor[canvasTone(background)];
+): string => {
+  if (background.kind === "solid") {
+    return background.color;
+  }
+  if (background.kind === "preset") {
+    return presetReferenceColor(background.preset);
+  }
+  const tone = canvasTone(background);
+  if (background.kind === "custom-gradient") {
+    return customGradientReferenceColor(background.from, background.to, tone);
+  }
+  return toneReferenceColor[tone];
+};
 const minimumContrast = 4.5;
 const lightnessStep = 0.04;
 
@@ -55,7 +101,7 @@ const rgbToHsl = ([red, green, blue]: Rgb): Hsl => {
     hue = (r - g) / delta + 4;
   }
 
-  return [((hue * 60) % 360 + 360) % 360, saturation, lightness];
+  return [(((hue * 60) % 360) + 360) % 360, saturation, lightness];
 };
 
 const hslToHex = ([hue, saturation, lightness]: Hsl): string => {
@@ -101,9 +147,14 @@ export const ensureAccentContrast = (
   const [hue, saturation, lightness] = rgbToHsl(hexToRgb(accentColor));
   // 浅背景压暗、深背景提亮，色相与饱和度保持不变，强调色的性格不丢
   const direction = canvasTone(background) === "light" ? -1 : 1;
+  const maxSteps = Math.ceil(1 / lightnessStep) + 1;
   let candidate = lightness;
 
-  while (candidate > 0 && candidate < 1) {
+  for (
+    let step = 0;
+    step < maxSteps && (direction < 0 ? candidate > 0 : candidate < 1);
+    step += 1
+  ) {
     candidate = clampLightness(candidate + direction * lightnessStep);
     const color = hslToHex([hue, saturation, candidate]);
     if (isReadable(color)) {

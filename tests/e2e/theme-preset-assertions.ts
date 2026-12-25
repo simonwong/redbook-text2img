@@ -123,14 +123,23 @@ const contrastRatio = (
 };
 
 const parseCssColor = (color: string): readonly number[] => {
-  const channels = color
-    .match(/[\d.]+/gu)
-    ?.slice(0, 3)
-    .map(Number);
-  if (channels?.length !== 3) {
+  const channels = color.match(/[\d.]+/gu)?.map(Number);
+  if (!channels || (channels.length !== 3 && channels.length !== 4)) {
     throw new Error(`Unsupported computed color: ${color}`);
   }
-  return channels;
+  return channels.length === 3 ? [...channels, 1] : channels;
+};
+
+const compositeColor = (
+  surface: readonly number[],
+  backdrop: readonly number[]
+): readonly number[] => {
+  const alpha = surface[3] ?? 1;
+  return [
+    surface[0] * alpha + backdrop[0] * (1 - alpha),
+    surface[1] * alpha + backdrop[1] * (1 - alpha),
+    surface[2] * alpha + backdrop[2] * (1 - alpha),
+  ];
 };
 
 const colorDistance = (
@@ -144,17 +153,16 @@ const colorDistance = (
     }, 0)
   );
 
-const backdropPoints: readonly NormalizedPoint[] = [
-  { x: 0.12, y: 0.14 },
-  { x: 0.5, y: 0.14 },
-  { x: 0.88, y: 0.14 },
-  { x: 0.12, y: 0.5 },
-  { x: 0.5, y: 0.5 },
-  { x: 0.88, y: 0.5 },
-  { x: 0.12, y: 0.86 },
-  { x: 0.5, y: 0.86 },
-  { x: 0.88, y: 0.86 },
-];
+// 密集扫描正文区（9×11 = 99 点），避免稀疏采样漏掉极光亮带或局部暗影
+const backdropPoints: readonly NormalizedPoint[] = Array.from(
+  { length: 11 },
+  (_, row) => 0.1 + (row / 10) * 0.8
+).flatMap((y) =>
+  Array.from({ length: 9 }, (_, col) => ({
+    x: 0.08 + (col / 8) * 0.84,
+    y,
+  }))
+);
 
 export const assertThemePreset = async (
   page: Page,
@@ -271,12 +279,6 @@ export const assertThemePreset = async (
       ],
     };
   });
-  for (const [foreground, background] of containedPairs) {
-    expect(
-      contrastRatio(parseCssColor(foreground), parseCssColor(background))
-    ).toBeGreaterThanOrEqual(4.5);
-  }
-
   await preview.evaluate((element) => {
     const innerContainer = element.lastElementChild;
     if (!innerContainer) {
@@ -297,6 +299,19 @@ export const assertThemePreset = async (
     }
   });
   const backdrop = await decodePng(page, backdropPng, backdropPoints);
+  for (const [foreground, background] of containedPairs) {
+    const fg = parseCssColor(foreground);
+    const bg = parseCssColor(background);
+    if ((bg[3] ?? 1) < 1) {
+      for (const pixel of backdrop.pixels) {
+        expect(
+          contrastRatio(fg, compositeColor(bg, pixel))
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    } else {
+      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(4.5);
+    }
+  }
   for (const color of textColors.map(parseCssColor)) {
     for (const pixel of backdrop.pixels) {
       expect(contrastRatio(color, pixel)).toBeGreaterThanOrEqual(4.5);

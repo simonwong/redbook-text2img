@@ -2,12 +2,12 @@
 const swatches = [
   { accent: "#2c3f6e", background: "#eff2f7" },
   { accent: "#1d1d1f", background: "#fbfbfb" },
-  { accent: "#2c5aad", background: "#edf2fa" },
-  { accent: "#8fe3c8", background: "#1c2230" },
-  { accent: "#b32259", background: "#fff0f3" },
-  { accent: "#5a4636", background: "#f1ebdd" },
+  { accent: "#2a5a9c", background: "#edf2fa" },
+  { accent: "#8ce8ce", background: "#0c242c" },
+  { accent: "#a82a5c", background: "#fff0f3" },
+  { accent: "#7a4522", background: "#f1ebdd" },
   { accent: "#ffd75e", background: "#2f333c" },
-  { accent: "#92530c", background: "#fff0dc" },
+  { accent: "#8f4318", background: "#fff0dc" },
 ];
 
 /** 示意图：8 个主题的小卡片 */

@@ -5,8 +5,8 @@
  * 输入框允许用户省略 `#` 并使用大写，提交时统一规范化为小写 `#rrggbb`。
  */
 
-const hexColorInputPattern = /^#?[0-9a-f]{6}$/i;
-const leadingHashPattern = /^#/;
+const hexColorInputPattern = /^#?[0-9a-f]{6}$/iu;
+const leadingHashPattern = /^#/u;
 
 /** 输入框里显示的裸值：去掉 `#`，只留 6 位。 */
 export const hexColorInputValue = (color: string): string =>
@@ -22,10 +22,6 @@ export const normalizeHexColor = (input: string): string | undefined => {
   }
   return `#${hexColorInputValue(candidate)}`.toLowerCase();
 };
-
-/** 输入是否可以提交（非法值不写入配置）。 */
-export const isHexColorInput = (input: string): boolean =>
-  normalizeHexColor(input) !== undefined;
 
 /**
  * 提交十六进制输入：合法值规范化后写入，非法值回退到上一个合法值。
