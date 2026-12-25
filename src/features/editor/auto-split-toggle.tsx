@@ -24,7 +24,7 @@ export const AutoSplitToggle = () => {
         aria-label="自动拆分"
         aria-pressed={autoSplit}
         className={cn(
-          "flex size-8 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out",
+          "focus-visible:outline-focus flex size-10 shrink-0 items-center justify-center rounded-full transition-colors duration-150 ease-out focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 md:size-8",
           autoSplit
             ? "ds-chip-on text-ink"
             : "text-ink-2 hover:text-ink hover:bg-[var(--ds-well)]"

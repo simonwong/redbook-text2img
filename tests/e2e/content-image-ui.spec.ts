@@ -27,7 +27,11 @@ for (const viewport of [
       formatting.boundingBox(),
       actions.boundingBox(),
     ]);
-    expect(bounds.map((box) => box?.height)).toEqual([36, 36]);
+    const expectedHeight = viewport.width < 768 ? 44 : 36;
+    expect(bounds.map((box) => box?.height)).toEqual([
+      expectedHeight,
+      expectedHeight,
+    ]);
     await insert.click();
     const dialog = page.getByRole("dialog").filter({ hasText: "选择本地文件" });
     await expect(dialog).toBeVisible();

@@ -41,6 +41,7 @@ test("切模板更新行文本但不把手动选择的第三页拉回光标页",
   await page.getByRole("button", { exact: true, name: "第 3 张图片" }).click();
   await page.getByRole("button", { exact: true, name: "模板" }).click();
   await page.getByRole("button", { name: "产品测评" }).click();
+  await page.getByRole("button", { exact: true, name: "替换" }).click();
   await expect(editor).toContainText("Sony WH-1000XM5");
   await page.clock.runFor(400);
   await expect(
