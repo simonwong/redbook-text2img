@@ -22,6 +22,12 @@ interface SaveThemePopoverProps {
 
 const nameInputId = "custom-theme-name";
 
+const saveErrorMessages = {
+  limit: "最多保存 8 个",
+  name: "请输入主题名称",
+  quota: "本地存储空间不足，请删除部分自定义主题后重试",
+} as const;
+
 /**
  * 「另存为主题」弹层：命名并把当前有效配置存为自定义主题。
  * 上限与配额都由状态容器判定，这里只负责禁用入口与回显失败原因。
@@ -48,21 +54,26 @@ export const SaveThemePopover = ({ variant }: SaveThemePopoverProps) => {
       setOpen(false);
       return;
     }
-    setError(
-      result.reason === "quota"
-        ? "本地存储空间不足，请删除一个自定义主题或改用更小的背景图"
-        : "最多保存 8 个"
-    );
+    setError(saveErrorMessages[result.reason]);
   };
 
-  const editName = (event: { target: { value: string } }) =>
+  const editName = (event: { target: { value: string } }) => {
     setName(event.target.value);
+    if (error) {
+      setError("");
+    }
+  };
 
   const saveOnEnter = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      save();
+    if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+      return;
     }
+    event.preventDefault();
+    if (name.trim().length === 0) {
+      setError(saveErrorMessages.name);
+      return;
+    }
+    save();
   };
 
   return (
@@ -96,7 +107,11 @@ export const SaveThemePopover = ({ variant }: SaveThemePopoverProps) => {
           placeholder="我的主题"
           value={name}
         />
-        {error ? <p className="text-destructive text-[11px]">{error}</p> : null}
+        {error ? (
+          <p className="text-destructive text-[11px]" role="alert">
+            {error}
+          </p>
+        ) : null}
         <Button
           className="w-full"
           disabled={name.trim().length === 0}

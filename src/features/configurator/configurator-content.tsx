@@ -1,14 +1,17 @@
 "use client";
 
-import { type ChangeEvent, type CSSProperties, useCallback } from "react";
+import { Cancel01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import type { ChangeEvent, CSSProperties } from "react";
+import { useCallback } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Switch } from "@/components/ui/switch";
-import {
-  type StyleConfiguration,
-  styleSystem,
-} from "@/lib/style-system/style-system";
+import type { StyleConfiguration } from "@/lib/style-system/style-system";
+import { styleSystem } from "@/lib/style-system/style-system";
+import { cn } from "@/lib/utils";
+import { usePreviewNavigationStore } from "@/store/preview-navigation";
 import { useContentThemeStore, useWatermarkStore } from "@/store/theme";
 import { AccentColorRow } from "./accent-color-row";
 import { BackgroundPicker } from "./background-picker";
@@ -22,6 +25,7 @@ import { ResetThemeButton } from "./reset-theme-button";
 import { SettingsGroup } from "./settings-group";
 import { SettingsSection } from "./settings-section";
 import { ThemeGrid } from "./theme-grid";
+import { UndoThemeButton } from "./undo-theme-button";
 
 const optionValues = styleSystem.configurationOptions();
 type BackgroundChoice = StyleConfiguration["background"];
@@ -97,14 +101,19 @@ const sectionHeadingIds = {
 
 export const ConfiguratorContent = () => {
   const {
+    clearStorageError,
     currentThemeId,
     customThemes,
     overrides,
+    previousSelection,
     selectPresetTheme,
+    storageError,
+    undoThemeSelection,
     updateConfiguration,
     resetConfiguration,
     resetConfigurationField,
   } = useContentThemeStore();
+  const isExporting = usePreviewNavigationStore((s) => s.isExporting);
   const { signature, showPageNumber, setSignature, setShowPageNumber } =
     useWatermarkStore();
 
@@ -153,41 +162,59 @@ export const ConfiguratorContent = () => {
     [setSignature]
   );
 
-  const { configuration, isModified, overridden, theme, themeConfiguration } =
-    styleSystem.read({
-      currentThemeId,
-      customThemes,
-      overrides,
-    });
-  const backgroundPreview = (background: BackgroundChoice): CSSProperties => {
-    const previewState = styleSystem.transition(
-      { currentThemeId, customThemes, overrides },
-      {
-        patch: { background },
-        type: "update-configuration",
-      }
-    );
-    const preview = styleSystem.resolve(previewState, { page: "body" }).styles
-      .container;
-
-    return {
-      backgroundColor: preview.backgroundColor,
-      backgroundImage: preview.backgroundImage,
-      backgroundPosition: preview.backgroundPosition,
-      backgroundRepeat: preview.backgroundRepeat,
-      backgroundSize: preview.backgroundSize,
-    };
+  const { configuration, isModified, overridden, theme } = styleSystem.read({
+    currentThemeId,
+    customThemes,
+    overrides,
+  });
+  const themeStyles = styleSystem.resolve(
+    { currentThemeId, customThemes, overrides: {} },
+    { page: "body" }
+  ).styles;
+  const themePreviewStyle: CSSProperties = {
+    backgroundColor: themeStyles.container.backgroundColor,
+    backgroundImage: themeStyles.container.backgroundImage,
+    backgroundPosition: themeStyles.container.backgroundPosition,
+    backgroundSize: themeStyles.container.backgroundSize,
   };
 
   return (
-    <div className="flex flex-col gap-3.5">
+    <div
+      aria-disabled={isExporting || undefined}
+      className={cn(
+        "flex flex-col gap-3.5",
+        isExporting && "pointer-events-none opacity-60"
+      )}
+      inert={isExporting}
+    >
+      {storageError ? (
+        <div
+          className="text-destructive border-destructive/20 bg-destructive/5 flex items-start gap-2 rounded-[10px] border px-2.5 py-2 text-[12px]"
+          role="alert"
+        >
+          <span className="min-w-0 flex-1">{storageError}</span>
+          <button
+            aria-label="关闭存储提示"
+            className="focus-visible:outline-focus hover:bg-destructive/10 -my-2.5 -mr-2.5 flex size-11 shrink-0 items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 md:-my-1 md:-mr-1 md:size-6"
+            onClick={clearStorageError}
+            type="button"
+          >
+            <HugeiconsIcon className="size-3.5" icon={Cancel01Icon} />
+          </button>
+        </div>
+      ) : null}
       <SettingsSection
         action={
-          <ResetThemeButton
-            disabled={!isModified}
-            onReset={resetConfiguration}
-            themeName={theme.name}
-          />
+          <div className="flex items-center gap-1">
+            {previousSelection ? (
+              <UndoThemeButton onUndo={undoThemeSelection} />
+            ) : null}
+            <ResetThemeButton
+              disabled={!isModified}
+              onReset={resetConfiguration}
+              themeName={theme.name}
+            />
+          </div>
         }
         headingId={sectionHeadingIds.theme}
         title="主题"
@@ -209,11 +236,12 @@ export const ConfiguratorContent = () => {
           onReset={resetBackground}
         >
           <BackgroundPicker
+            isThemeBackground={!overridden.background}
             labelledBy={fieldLabelIds.background}
             onChange={changeBackground}
             onResetToTheme={resetBackground}
-            themeBackground={themeConfiguration.background}
-            themePreviewStyle={backgroundPreview(themeConfiguration.background)}
+            themeFrost={themeStyles.frost}
+            themePreviewStyle={themePreviewStyle}
             value={configuration.background}
           />
         </ConfigurationField>

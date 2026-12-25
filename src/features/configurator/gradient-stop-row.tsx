@@ -2,7 +2,7 @@
 
 import { ColorPopover } from "@/components/ui/color-popover";
 import type { StyleConfiguration } from "@/lib/style-system/style-system";
-import { customGradientValue } from "@/lib/theme";
+import { formatGradientBackground } from "@/lib/style-system/style-system";
 import { backgroundColorPresets } from "./color-presets";
 
 type CustomGradient = Extract<
@@ -37,7 +37,9 @@ export const GradientStopRow = ({
     <span
       aria-hidden="true"
       className="ds-hairline h-6 flex-1 rounded-[6px] md:h-[22px]"
-      style={{ backgroundImage: customGradientValue(from, to, direction) }}
+      style={{
+        backgroundImage: formatGradientBackground(from, to, direction),
+      }}
     />
     <ColorPopover
       label="渐变终点颜色"
